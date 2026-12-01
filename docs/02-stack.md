@@ -113,53 +113,63 @@ rather than a path:
 
 | target | artifacts | index |
 |---|---|---|
-| desktop | real directory, user-visible | IndexedDB |
-| mobile (Tauri) | app sandbox directory | IndexedDB |
-| web | OPFS | IndexedDB |
+| **desktop (v1)** | **real directory, user-visible** | IndexedDB |
+| mobile (later) | app sandbox directory | IndexedDB |
+| web (later) | OPFS | IndexedDB |
 
 One `CourseStore` interface (`read` / `write` / `list` / `delete` / `hash`) over a
-virtual course root. **OPFS everywhere in v1** — it exists in the Tauri webview and
-in the browser, so it is one implementation for all three targets — with the
-user-visible desktop directory as a later backend behind the same interface.
+virtual course root. **Desktop ships the real-directory backend only**, because
+desktop is the only target in v1 — which is the simplest version of this problem,
+not the hardest. OPFS becomes the web backend behind the same interface later.
 
 The consequence worth stating honestly: on web, a course lives in a
 browser-managed store the learner cannot open in Finder. So **export/import as a
-single zip is not a nicety, it is the portability guarantee** on that target. And
-because the index is rebuildable from artifacts everywhere, a corrupted or
-evicted index is always recoverable.
+single zip is not a nicety, it is the portability guarantee** on that target —
+and it stays worth building for desktop too, so a course can leave the app.
 
 *Rejected:* `tauri-plugin-sql` with migrations — a schema for a single-user local
 app, to store data we can regenerate.
 
-### OpenCode — the single shipped provider
-One provider, bundled with the app, covering both ways a learner can pay:
-subscription **or** API key. Verified against their provider docs:
+### pi — the single shipped provider
+One provider, bundled with the app, covering subscriptions **and** API keys.
+Verified against pi.dev's Subscriptions and Providers docs:
 
-- **ChatGPT Plus/Pro** — device-code sign-in; usage counts against the plan.
-- **GitHub Copilot** — device OAuth, and as of January 2026 GitHub supports
-  OpenCode **through a formal partnership**. That one is sanctioned, not
-  reverse-engineered.
-- **75+ API-key providers** via the `models.dev` catalog — OpenAI, Google, Groq,
-  DeepSeek, Mistral, local Ollama, etc.
+**Subscriptions via account sign-in** — `openai` / `openai-codex` (ChatGPT Go,
+Plus, Pro, Business), `github-copilot`, `xai` (SuperGrok / X Premium), `meta`
+(Muse), `kimi-coding`. **Via the plan's API key** — `opencode-go`, `zai` /
+`zai-coding-cn` (GLM Coding Plan), `qwen-token-plan`, `xiaomi-token-plan`.
 
-Critically for us: **we bundle the binary**, so "install a CLI first" disappears.
-That was my main objection to a CLI-shaped harness and shipping it removes it
-entirely. The user opens the app, connects an account, and never sees a terminal.
+**API keys** — 30+ providers by environment variable: Anthropic, OpenAI,
+DeepSeek, NVIDIA NIM, Gemini, Mistral, Groq, Cerebras, xAI, OpenRouter, Vercel AI
+Gateway, HuggingFace, Fireworks, Together, Baseten, plus ambient Amazon Bedrock
+and Google Vertex credentials, plus local llama.cpp / Ollama / LM Studio / vLLM.
 
-One gap stated plainly: **a Claude Pro/Max subscription does not work through
-OpenCode.** Anthropic permits a Claude plan sign-in only inside Claude Code and
-its own apps, so OpenCode's Anthropic access needs an API key. A Claude
-subscriber therefore needs the Claude Code harness — which MonoCode already has,
-at 7,326 lines. Keep that one as a second, optional provider; drop the other
-nine.
+That is a wider subscription net than OpenCode's, in a smaller integration
+(5,365 vs 7,365 lines) that is already in the tree.
 
-*Rejected:* `ai` (Vercel AI SDK) as the primary path — with one provider that
-speaks OpenAI-compatible HTTP, a second abstraction over the top buys nothing.
-Rejected OpenRouter, Groq, Google and friends as *named integrations*: they are
-models inside OpenCode's catalog, not separate code paths.
-*Risk:* subscription auth drifts when a vendor changes its login flow, and the
-Copilot and ChatGPT routes depend on other companies' goodwill. Budget for a
-broken-auth release whenever one of them ships.
+**Why it wins over OpenCode for us:**
+- More plans covered — Grok, Meta Muse, Kimi Code, Z.AI, Qwen and Xiaomi come
+  with pi and not with OpenCode.
+- Smaller surface to carry, and it ships as one binary we bundle, so the learner
+  never sees a terminal.
+- Already integrated here, and its config surface is known: `~/.pi/agent/`
+  with `auth.json` (credentials), `models.json` (providers/models), and
+  `settings.json`; catalog refresh via `pi update --models`; inventory via
+  `pi --list-models`. Credential resolution order is `--api-key`, then
+  `auth.json`, then `models.json`, then environment.
+
+**The one gap, unchanged by the choice:** no Claude Pro/Max subscription. Anthropic
+permits a Claude plan sign-in only inside Claude Code and its own apps, so
+OpenCode and pi are in the same position. A Claude subscriber needs the `claude`
+harness — 7,326 lines, also already here.
+
+*Rejected:* `ai` (Vercel AI SDK) as the primary path — one provider speaking
+OpenAI-compatible HTTP does not need a second abstraction over it. Rejected
+OpenRouter, Groq, Google et al. as *named integrations*: they are models in the
+catalog, not code paths. Rejected OpenCode — fewer subscriptions, more lines.
+*Risk:* subscription auth drifts when a vendor changes a login flow. Copilot,
+ChatGPT and Grok all depend on someone else's goodwill; budget for a
+broken-auth release whenever one ships.
 
 ### `zod` — the lesson contract
 Runs as the runtime validator **and** generates the JSON Schema handed to the
@@ -246,16 +256,18 @@ always names a specific lost mark.
 
 ## Feature map
 
-**Keep** — sessions 68.4k, harness **~24.8k** (see below), files 16.6k,
+**Keep** — sessions 68.4k, harness **15.5k** (see below), files 16.6k,
 settings 15.1k, workspace 11.7k, terminal 5.1k, notifications 4.7k,
 providers 3.9k, skills 3.5k, search 1.6k.
 
-**Harness shrinks from 58.8k to ~24.8k.** With OpenCode as the only shipped
-provider there is no reason to carry eleven integrations. Keep `opencode`
-(7,365) and `claude` (7,326, for Claude subscribers) plus `core` (10,091), and
-drop the other nine — `codex` 9,629, `pi` 5,365, `cursor` 3,986, `devin` 3,853,
-`antigravity` 3,180, `grok` 3,175, `fx` 2,243, `hermes` 1,577, `omp` 968.
-That is ~34k lines of auth-and-protocol drift we no longer own.
+**Harness goes 58.8k → 15.5k.** `core` (10,091) and `pi` (5,365) stay. Drop the
+other ten — `codex` 9,629, `opencode` 7,365, `claude` 7,326, `cursor` 3,986,
+`devin` 3,853, `antigravity` 3,180, `grok` 3,175, `fx` 2,243, `hermes` 1,577,
+`omp` 968. That is **43,302 lines of auth-and-protocol drift we stop owning**, and
+the largest single win available after the native app.
+
+If `claude` is kept as the one exception for Claude Pro/Max subscribers, the
+figure becomes 22.8k and the cut is 36k. That is the only open sub-decision.
 
 **Rename** — `projects` → `courses` (7.2k), strip git and mascot assumptions.
 
@@ -268,12 +280,12 @@ That is ~34k lines of auth-and-protocol drift we no longer own.
 
 ## Open questions
 
-1. ~~**Provider list at launch.**~~ **Resolved: one shipped provider — OpenCode,
-   bundled — plus the Claude Code harness for Claude subscribers.** No provider
-   menu, no second integration to maintain.
-2. **Web build at launch, or desktop-first?** Desktop-first halves the surface
-   (no keychain problem, no IndexedDB quota surprises, no reduced PDF ingest) and
-   the web build is a later port. The bundled-provider decision points the same
-   way: one binary per platform is much easier to ship for desktop.
+1. ~~**Provider list at launch.**~~ **Resolved: pi only, bundled.**
+2. ~~**Web build at launch, or desktop-first?**~~ **Resolved: desktop only.**
+   Web and mobile are later backends behind the same `CourseStore` interface.
+   This also makes the v1 ingest and key-storage problems strictly simpler.
 3. **Default grading strictness.** The agent ships strict; a friendlier marker
    flatters the learner and hurts them in the exam.
+4. **Keep the `claude` harness as the single exception?** Without it, a Claude
+   Pro/Max subscriber cannot use quireth at all — Anthropic blocks plan sign-in
+   outside Claude Code. 7,326 lines for that population. Recommended: keep it.
