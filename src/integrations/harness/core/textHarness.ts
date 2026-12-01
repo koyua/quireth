@@ -1,6 +1,6 @@
 import type { HarnessId } from "../../../features/sessions/model/session";
 import { isHarnessAvailable } from "./availability";
-import type { PrContent } from "../../../features/source-control/model/gitText";
+import type { PrContent } from "./prContent";
 import {
   generateHarnessCommitMessage,
   generateHarnessPrContent,

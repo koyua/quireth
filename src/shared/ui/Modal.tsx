@@ -4,7 +4,7 @@ import { useContext, useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLockOverscroll } from "../hooks/useLockOverscroll";
 import { LAYER } from "../lib/layers";
-import { GlassBackdrop } from "../../app/shell/GlassBackdrop";
+import { GlassBackdrop } from "./GlassBackdrop";
 import { InDialog } from "./Popover";
 
 export type ModalSize = "sm" | "md" | "lg";

@@ -445,7 +445,6 @@ function lastMatchingBlock(
 
 type UserTurnExtra = {
   secondOpinion?: Block["secondOpinion"];
-  noteCard?: Block["noteCard"];
   ciContext?: string;
   internal?: boolean;
   monocode?: boolean;
@@ -457,7 +456,6 @@ type UserTurnExtra = {
 function userTurnFields(extra?: UserTurnExtra) {
   return {
     ...(extra?.secondOpinion ? { secondOpinion: extra.secondOpinion } : {}),
-    ...(extra?.noteCard ? { noteCard: extra.noteCard } : {}),
     ...(extra?.ciContext ? { ciContext: extra.ciContext } : {}),
     ...(extra?.internal ? { internal: true } : {}),
     ...(extra?.monocode ? { monocode: true } : {}),
@@ -671,16 +669,6 @@ export function promoteLastAssistantToPlan(
 
 function stopBlockProgress(block: Block): Block {
   let stopped = block.streaming ? { ...block, streaming: false } : block;
-  if (stopped.orchestration?.status === "planning") {
-    stopped = {
-      ...stopped,
-      orchestration: {
-        ...stopped.orchestration,
-        status: "invalid",
-        error: "Planning was interrupted. Generate the assignments again.",
-      },
-    };
-  }
   if (stopped.role === "plan" && stopped.plan?.status === "streaming") {
     stopped = {
       ...stopped,

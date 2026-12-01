@@ -1,24 +1,3 @@
-import type { BuiltinSkill } from "../../skills/model/skills";
-
-export const PLAN_COMMAND: BuiltinSkill = {
-  kind: "builtin",
-  name: "plan",
-  invocation: "plan",
-  description: "Create a reviewable implementation plan before changing files.",
-  scope: "builtin",
-  source: "monocode",
-};
-
-/** Consume `/plan` when it is used as the leading composer command. */
-export function consumePlanCommand(text: string): {
-  text: string;
-  planning: boolean;
-} {
-  const match = text.match(/^\s*\/plan(?=\s|$)\s*/i);
-  if (!match) return { text, planning: false };
-  return { text: text.slice(match[0].length), planning: true };
-}
-
 /**
  * Names the plan block a turn owns, so its later snapshots reach that block
  * even once a mid-turn follow-up has appended a user block past it. The turn

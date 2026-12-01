@@ -1,7 +1,15 @@
 import { TurnNotReadyError } from "../../core/types";
 import { nativeModelId } from "../../../../features/sessions/model/models";
 import { taskListFromToolInput } from "../../../../features/sessions/model/taskList";
-import { normalizeProjectPath } from "../../../../features/projects/model/recents";
+import { slash } from "../../../../shared/lib/paths";
+
+/**
+ * Compare course roots by their trailing-slash-free form. Local now that the
+ * recents module is gone.
+ */
+function normalizeProjectPath(path: string): string {
+  return slash(path).replace(/\/+$/, "") || "/";
+}
 import type { UserQuestionReply } from "../../../../features/sessions/model/userQuestion";
 import type {
   CommandContext,

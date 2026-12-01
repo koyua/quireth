@@ -1,11 +1,5 @@
 import { dropContextWindow, type ContextUsage } from "./contextUsage";
 import type { UserQuestionPrompt } from "./userQuestion";
-import type { HandoffComposerCard } from "./handoff";
-import type { InboxComposerCard } from "../../inbox/model/githubTasks";
-import type { InboxAskContext } from "../../inbox/model/inboxAsk";
-import type { NoteCardMeta, NoteComposerCard } from "../../notes";
-import type { OrchestrationProposal } from "../../orchestration/model/orchestrationPlan";
-import type { LinkedWorkItemUpdateCard } from "../../inbox/model/linkedWorkItemActivity";
 import {
   defaultSessionChoice,
   firstEnabledHarness,
@@ -277,8 +271,6 @@ export type QueuedMessage = {
   blockId?: string;
   text: string;
   attachments: Attachment[];
-  noteCard?: NoteComposerCard;
-  handoffCard?: HandoffComposerCard;
   intent?: TurnIntent;
   /** An app notification that must wait for an idle Mono, never steer its work. */
   monoSessionCompletion?: MonoSessionCompletion;
@@ -362,7 +354,6 @@ export type Block = {
   agentRun?: AgentRunMeta;
   taskList?: TaskListMeta;
   plan?: PlanBlockMeta;
-  orchestration?: OrchestrationProposal;
   /** Parent conversation for an internal orchestration worker. */
   orchestrationLeadId?: string;
   /**
@@ -379,9 +370,6 @@ export type Block = {
   secondOpinion?: SecondOpinionMeta;
   /** Independent read-only side conversations anchored to this user turn. */
   btwThreads?: BtwThread[];
-  noteCard?: NoteCardMeta;
-  /** Saved artifacts attached to this turn; their bodies live outside chat. */
-  artifactCards?: import("../../artifacts/artifacts").ArtifactCard[];
   /** Exact CI repair instructions and evidence supplied with this user turn. */
   ciContext?: string;
   /** Mid-turn interjection chrome; system blocks only. Body lives in text. */
@@ -394,8 +382,6 @@ export type Block = {
   statusKey?: string;
   /** Posted to a Mono's chat by one of its habits, outside any turn. */
   monoHabit?: { id: string; name: string; at: number };
-  /** A card a Mono put in its chat; see `features/monos/model/monoCards`. */
-  monoCard?: import("../../monos/model/monoCards").MonoCard;
   /**
    * The emoji a Mono answered this user message with. Drawn from its reply
    * when the chat renders; see `features/monos/model/monoReaction`.
@@ -447,8 +433,6 @@ export type Session = {
   quickLaunchAccepted?: boolean;
   /** Internal worker: displayed in its lead's panel rather than a workspace tab. */
   orchestrationLeadId?: string;
-  /** Temporary Inbox conversation: shares the runtime, never saved as a session. */
-  inboxAsk?: InboxAskContext;
   id: string;
   harness: HarnessId;
   model: string;
@@ -509,18 +493,10 @@ export type Session = {
   worktreeRemoved?: boolean;
   /** One-shot composer text when opening a session from Inbox. */
   composerSeed?: string;
-  /** Inbox issue/PR chip shown above the composer. In-memory, one-shot. */
-  inboxCard?: InboxComposerCard;
   /** GitHub issue or pull request shown on the persisted session card. */
   linkedWorkItem?: LinkedWorkItem;
   /** Automation that created or last launched this session. */
   automationId?: string;
-  /** New linked-item activity shown above the composer. In-memory, one-shot. */
-  linkedWorkItemUpdateCard?: LinkedWorkItemUpdateCard;
-  /** Note chip shown above the composer. In-memory, one-shot. */
-  noteCard?: NoteComposerCard;
-  /** Handoff chip shown above the composer. In-memory, one-shot. */
-  handoffCard?: HandoffComposerCard;
   /**
    * Live clarifying questions from AskUserQuestion / ask_question / etc.
    * In-memory; request ids do not survive restarts.

@@ -1,5 +1,22 @@
-import { formatResetDuration } from "../../providers/model/rateLimits";
 import type { Session, UsageLimit } from "./session";
+
+/**
+ * "2h 15m". Local now that the provider rate-limit module is gone: the only
+ * caller is the usage-limit banner.
+ */
+function formatResetDuration(ms: number): string {
+  if (ms <= 0) return "now";
+  const totalMins = Math.floor(ms / 60_000);
+  if (totalMins < 60) return `${totalMins}m`;
+  const hours = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  if (hours >= 24) {
+    const days = Math.floor(hours / 24);
+    const remHours = hours % 24;
+    return remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
+  }
+  return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+}
 
 /** A fallback for adapters that report exhausted accounts as plain errors. */
 export function usageLimitFromError(message: string): UsageLimit | undefined {

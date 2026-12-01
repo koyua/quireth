@@ -12,7 +12,7 @@ import {
   quickComposerShortcutLabel,
   shortcutFromKeyEvent,
   shortcutTokens,
-} from "../../quick-composer/model/quickComposerShortcut";
+} from "../../../shared/lib/shortcuts";
 import { readFlag, writeFlag } from "./storageFlags";
 
 const SECTION_KEY = "monocode.settingsSection";
