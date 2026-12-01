@@ -19,13 +19,37 @@ reason this repo was forked.
 
 ## New libraries
 
-### `pdfjs-dist` — PDF text and layout
-Gives per-item text with font size, position and transform, which is what makes
-structural chunking possible instead of blind token windows.
-*Rejected:* pdfium via Rust (forks the code path, loses the web build);
+### `pdf-inspector` (Firecrawl) — PDF text, layout and structure
+Rust crate, MIT, 20k stars, 1.9M downloads. Node via napi-rs, plus **browser
+WebAssembly bindings**, so the single-code-path rule survives. Runs locally —
+this is a library, not their API; no document leaves the machine.
+
+It replaces pdf.js for three reasons, and the third is the big one:
+
+1. **Position-aware extraction with font info and X/Y**, plus multi-column
+   reading order, RTL, and CID/ToUnicode handling — Indian textbook PDFs
+   routinely use Identity-H fonts with broken encodings, and pdf.js gives you
+   mojibake where this decodes the CMap.
+2. **Scanned vs text classification in 10–50ms** with a confidence score and
+   per-page OCR routing. That turns the OCR problem I had marked out of scope
+   into a flag we can act on, and it means a scanned chapter degrades honestly
+   instead of silently extracting nothing.
+3. **Headings H1–H4 by font-size ratio, table detection from PDF drawing ops,
+   lists, and page breaks.** That is the structural chunker. It was the hardest
+   and least tractable part of ingest — the piece that makes a citation say
+   "page 41, the definition of capital rationing" instead of "page 41" — and it
+   arrives already implemented and battle-tested.
+
+Caveat to verify before committing: **native and WASM builds are not feature
+identical.** Selective OCR (PP-OCRv6 Small) is Rust/Node/Python only, and the
+WASM target may not carry the full table heuristics. So the desktop build is the
+real one, and the web build gets a reduced feature set — which reinforces
+desktop-first.
+
+*Rejected:* `pdfjs-dist` alone — no classification, no table detection from
+drawing ops, and weak CID handling; it stays as the browser fallback if WASM
+parity disappoints. Rejected pdfium via Rust (does none of the structural work).
 `pdf-parse` (server-shaped, throws away layout).
-Scanned PDFs need OCR and are out of scope for v1 — detect a low-text page and
-surface it as "this page is an image" rather than silently producing nothing.
 
 ### `@huggingface/transformers` (transformers.js) — embeddings
 ONNX/WASM, so the desktop webview and the browser run identical code. Model
@@ -127,10 +151,14 @@ runtime detail; `Course.id` becomes the identity.
 
 ## Pipelines
 
-**Ingest** — file → pdf.js items → structural chunker (headings by font size,
-definitions by indent, worked examples by marker) → embed → index. Structural
-chunks are what let a citation say "page 41, the definition of capital rationing"
-rather than "page 41".
+**Ingest** — file → `pdf-inspector` classify (text / scanned / mixed, with
+confidence) → extract with font sizes, coordinates and tables → markdown with
+H1–H4, lists and page breaks → chunk **on that structure** (a definition block, a
+worked example, a table, a section) → embed → index. Chunks carry their page and
+their kind, which is what a citation renders.
+
+Scanned pages: flag per page and offer OCR on desktop. A chapter we cannot read
+says so, rather than producing an empty lesson.
 
 **Plan** — the agent proposes an outline from the index *before* writing prose, and
 the learner can edit the plan. Generating straight to lessons is how you get a
