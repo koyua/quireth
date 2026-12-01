@@ -158,15 +158,19 @@ That is a wider subscription net than OpenCode's, in a smaller integration
   `pi --list-models`. Credential resolution order is `--api-key`, then
   `auth.json`, then `models.json`, then environment.
 
-**The one gap, unchanged by the choice:** no Claude Pro/Max subscription. Anthropic
-permits a Claude plan sign-in only inside Claude Code and its own apps, so
-OpenCode and pi are in the same position. A Claude subscriber needs the `claude`
-harness — 7,326 lines, also already here.
+**Accepted gap: no Claude Pro/Max subscription.** Anthropic permits a Claude plan
+sign-in only inside Claude Code and its own apps, so no CLI-based harness can
+serve a Claude plan except Claude Code itself. **Decision: do not carry a second
+harness for it.** A Claude subscriber uses quireth with an Anthropic API key, or
+with a ChatGPT/Copilot/Grok plan instead. Stated as a product boundary, not a
+todo — one provider is the point.
 
 *Rejected:* `ai` (Vercel AI SDK) as the primary path — one provider speaking
 OpenAI-compatible HTTP does not need a second abstraction over it. Rejected
 OpenRouter, Groq, Google et al. as *named integrations*: they are models in the
 catalog, not code paths. Rejected OpenCode — fewer subscriptions, more lines.
+Rejected the `claude` harness — 7,326 lines and a whole provider's worth of auth
+drift to serve one plan that pi structurally cannot reach.
 *Risk:* subscription auth drifts when a vendor changes a login flow. Copilot,
 ChatGPT and Grok all depend on someone else's goodwill; budget for a
 broken-auth release whenever one ships.
@@ -260,14 +264,11 @@ always names a specific lost mark.
 settings 15.1k, workspace 11.7k, terminal 5.1k, notifications 4.7k,
 providers 3.9k, skills 3.5k, search 1.6k.
 
-**Harness goes 58.8k → 15.5k.** `core` (10,091) and `pi` (5,365) stay. Drop the
-other ten — `codex` 9,629, `opencode` 7,365, `claude` 7,326, `cursor` 3,986,
+**Harness goes 58.8k → 15.5k.** `core` (10,091) and `pi` (5,365) stay. Drop all
+ten others — `codex` 9,629, `opencode` 7,365, `claude` 7,326, `cursor` 3,986,
 `devin` 3,853, `antigravity` 3,180, `grok` 3,175, `fx` 2,243, `hermes` 1,577,
 `omp` 968. That is **43,302 lines of auth-and-protocol drift we stop owning**, and
 the largest single win available after the native app.
-
-If `claude` is kept as the one exception for Claude Pro/Max subscribers, the
-figure becomes 22.8k and the cut is 36k. That is the only open sub-decision.
 
 **Rename** — `projects` → `courses` (7.2k), strip git and mascot assumptions.
 
@@ -285,7 +286,7 @@ figure becomes 22.8k and the cut is 36k. That is the only open sub-decision.
    Web and mobile are later backends behind the same `CourseStore` interface.
    This also makes the v1 ingest and key-storage problems strictly simpler.
 3. **Default grading strictness.** The agent ships strict; a friendlier marker
-   flatters the learner and hurts them in the exam.
-4. **Keep the `claude` harness as the single exception?** Without it, a Claude
-   Pro/Max subscriber cannot use quireth at all — Anthropic blocks plan sign-in
-   outside Claude Code. 7,326 lines for that population. Recommended: keep it.
+   flatters the learner and hurts them in the exam. *Proposed: strict.*
+4. ~~**Keep the `claude` harness as the single exception?**~~ **Resolved: no.
+   pi only.** A Claude Pro/Max subscriber uses an Anthropic API key or a plan pi
+   can reach.
