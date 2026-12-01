@@ -32,15 +32,11 @@ export default defineConfig(async ({ mode }) => {
     clearScreen: false,
     build: {
       rollupOptions: {
-        // The quick composer panel loads its own page so it does not boot the
-        // whole workspace.
+        // quireth has one entry. MonoCode booted the quick-composer panel and
+        // the mono chat from separate HTML pages, which meant every build
+        // carried the entire workspace graph; those pages are gone.
         input: {
           main: "index.html",
-          quickComposer: "quick-composer.html",
-          monoChat: "mono-chat.html",
-          ...(mode.startsWith("benchmark")
-            ? { workspaceBenchmark: "tests/browser/workspace-performance.html" }
-            : {}),
         },
       },
     },
