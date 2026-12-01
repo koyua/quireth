@@ -61,20 +61,73 @@ note that for Hindi/Gujarati material and revisit after v1.
 
 ### No vector database
 Cosine over the course's chunks, computed in a Worker. A 400-page textbook is
-~4,000 chunks × 384 dims ≈ 6MB of floats; a full scan is single-digit
-milliseconds. An ANN index buys nothing at this scale and adds a dependency plus
-a corruption mode.
+~4,000 chunks × 384 dims ≈ 6MB of floats; even a full CA Final library (~50k
+chunks) is tens of milliseconds. An ANN index buys nothing at this scale and
+adds a dependency plus a corruption mode.
 *Rejected:* `sqlite-vec`, LanceDB, hnswlib-wasm, Chroma.
+
+### Hybrid retrieval: BM25 alongside the vectors
+Dense-only retrieval is bad at exact identifiers, and this domain is made of
+them — `Section 194C`, `AS 19`, `Ind AS 116`, `Rule 8D`, `Schedule III`. A
+384-dim sentence embedding smears `Ind AS 116` and `Ind AS 16` into near
+neighbours even though they are different standards about different things. That
+is not a ranking annoyance; it is a wrong answer with a confident citation.
+
+So: two indexes per course, both local.
+
+- **Lexical** — `minisearch` 7.2 (BM25+, ~10KB, no dependencies, index
+  serialises to JSON so it persists in IndexedDB next to the vectors).
+- **Dense** — brute-force cosine over `bge-small` vectors as above.
+- **Merge** — reciprocal rank fusion, `score = Σ 1/(60 + rank)`, 20 candidates
+  from each, 8–10 into the prompt.
+
+RRF rather than a weighted sum on purpose: BM25 scores and cosine scores are not
+commensurable, and any weighted sum needs a normalisation that drifts per corpus
+and silently re-tunes itself. RRF is rank-only and needs no tuning.
+
+**Identifier pinning.** At ingest, extract the identifier vocabulary from every
+chunk (`Section \d+[A-Z]{0,2}`, `Rule \d+[A-Z]?`, `Ind AS \d+`, `AS \d+`,
+`IFRS \d+`, `Schedule [IVX]+`) and store it in a normalised side table. At query
+time, extract the same patterns; any hit becomes an **exact filter that pins
+those chunks above the fused results**. An explicitly named standard is a hard
+constraint, not a soft signal, and it should not be left to a ranker to maybe
+notice.
+
+The tokenizer is where this lives or dies: preserve alphanumeric runs, never
+strip digits, never stem an identifier, and treat `s.194C`, `Sec 194C` and
+`194C` as one key.
+
 
 ### `idb` — the index store
 IndexedDB via a thin wrapper, used on **both** platforms (the Tauri webview has
 it). One code path for the vector store and the chunk table.
 
-### No SQLite (v1)
-Rule: **artifacts are files, derived data is disposable.**
-Sources and generated lessons live as real files in the course directory on disk.
-The index lives in IndexedDB and can be deleted and rebuilt from those files at
-any time. Nothing precious exists only in a database.
+### No SQLite (v1) — but "files" means a store, not a folder
+Rule: **artifacts are files wherever the platform has a filesystem, the index is
+always disposable, and a course is always exportable as one bundle.**
+
+The original wording ("files in the course directory") was desktop-shaped and
+wrong for the other two targets. There is no user-visible filesystem on web, and
+mobile gives a sandbox with no browsable directory. So the rule needs a backend
+rather than a path:
+
+| target | artifacts | index |
+|---|---|---|
+| desktop | real directory, user-visible | IndexedDB |
+| mobile (Tauri) | app sandbox directory | IndexedDB |
+| web | OPFS | IndexedDB |
+
+One `CourseStore` interface (`read` / `write` / `list` / `delete` / `hash`) over a
+virtual course root. **OPFS everywhere in v1** — it exists in the Tauri webview and
+in the browser, so it is one implementation for all three targets — with the
+user-visible desktop directory as a later backend behind the same interface.
+
+The consequence worth stating honestly: on web, a course lives in a
+browser-managed store the learner cannot open in Finder. So **export/import as a
+single zip is not a nicety, it is the portability guarantee** on that target. And
+because the index is rebuildable from artifacts everywhere, a corrupted or
+evicted index is always recoverable.
+
 *Rejected:* `tauri-plugin-sql` with migrations — a schema for a single-user local
 app, to store data we can regenerate.
 
@@ -154,8 +207,9 @@ runtime detail; `Course.id` becomes the identity.
 **Ingest** — file → `pdf-inspector` classify (text / scanned / mixed, with
 confidence) → extract with font sizes, coordinates and tables → markdown with
 H1–H4, lists and page breaks → chunk **on that structure** (a definition block, a
-worked example, a table, a section) → embed → index. Chunks carry their page and
-their kind, which is what a citation renders.
+worked example, a table, a section) → embed + build the BM25 index + record
+identifiers → index. Chunks carry their page, their kind, and their identifiers,
+which is what a citation renders.
 
 Scanned pages: flag per page and offer OCR on desktop. A chapter we cannot read
 says so, rather than producing an empty lesson.
