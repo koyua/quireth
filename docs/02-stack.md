@@ -131,19 +131,35 @@ evicted index is always recoverable.
 *Rejected:* `tauri-plugin-sql` with migrations — a schema for a single-user local
 app, to store data we can regenerate.
 
-### `ai` (Vercel AI SDK) — the direct provider path
-One interface over OpenAI, Anthropic, Google, Groq and OpenAI-compatible local
-servers; streaming, tool calls and structured output included. This is the
-default inference path and the reason BYO keys work at all. Verified on npm at
-7.0.186; provider packages `@ai-sdk/openai` / `anthropic` / `google` at 4.x.
+### OpenCode — the single shipped provider
+One provider, bundled with the app, covering both ways a learner can pay:
+subscription **or** API key. Verified against their provider docs:
 
-**OpenRouter has no first-party package.** It is reached through
-`@ai-sdk/openai-compatible` (base URL `https://openrouter.ai/api/v1`), which is
-the supported route and gives one key access to nearly every model. That makes
-OpenRouter the cheapest way to cover "BYO anything" at launch.
+- **ChatGPT Plus/Pro** — device-code sign-in; usage counts against the plan.
+- **GitHub Copilot** — device OAuth, and as of January 2026 GitHub supports
+  OpenCode **through a formal partnership**. That one is sanctioned, not
+  reverse-engineered.
+- **75+ API-key providers** via the `models.dev` catalog — OpenAI, Google, Groq,
+  DeepSeek, Mistral, local Ollama, etc.
 
-*Rejected:* hand-rolled fetch per provider — eleven SDKs' worth of auth and
-response drift for no benefit.
+Critically for us: **we bundle the binary**, so "install a CLI first" disappears.
+That was my main objection to a CLI-shaped harness and shipping it removes it
+entirely. The user opens the app, connects an account, and never sees a terminal.
+
+One gap stated plainly: **a Claude Pro/Max subscription does not work through
+OpenCode.** Anthropic permits a Claude plan sign-in only inside Claude Code and
+its own apps, so OpenCode's Anthropic access needs an API key. A Claude
+subscriber therefore needs the Claude Code harness — which MonoCode already has,
+at 7,326 lines. Keep that one as a second, optional provider; drop the other
+nine.
+
+*Rejected:* `ai` (Vercel AI SDK) as the primary path — with one provider that
+speaks OpenAI-compatible HTTP, a second abstraction over the top buys nothing.
+Rejected OpenRouter, Groq, Google and friends as *named integrations*: they are
+models inside OpenCode's catalog, not separate code paths.
+*Risk:* subscription auth drifts when a vendor changes its login flow, and the
+Copilot and ChatGPT routes depend on other companies' goodwill. Budget for a
+broken-auth release whenever one of them ships.
 
 ### `zod` — the lesson contract
 Runs as the runtime validator **and** generates the JSON Schema handed to the
@@ -230,9 +246,16 @@ always names a specific lost mark.
 
 ## Feature map
 
-**Keep** — sessions 68.4k, harness 58.8k, files 16.6k, settings 15.1k,
-workspace 11.7k, terminal 5.1k, notifications 4.7k, providers 3.9k, skills 3.5k,
-search 1.6k.
+**Keep** — sessions 68.4k, harness **~24.8k** (see below), files 16.6k,
+settings 15.1k, workspace 11.7k, terminal 5.1k, notifications 4.7k,
+providers 3.9k, skills 3.5k, search 1.6k.
+
+**Harness shrinks from 58.8k to ~24.8k.** With OpenCode as the only shipped
+provider there is no reason to carry eleven integrations. Keep `opencode`
+(7,365) and `claude` (7,326, for Claude subscribers) plus `core` (10,091), and
+drop the other nine — `codex` 9,629, `pi` 5,365, `cursor` 3,986, `devin` 3,853,
+`antigravity` 3,180, `grok` 3,175, `fx` 2,243, `hermes` 1,577, `omp` 968.
+That is ~34k lines of auth-and-protocol drift we no longer own.
 
 **Rename** — `projects` → `courses` (7.2k), strip git and mascot assumptions.
 
@@ -245,11 +268,12 @@ search 1.6k.
 
 ## Open questions
 
-1. **Provider list at launch.** Proposed: OpenRouter (covers most BYO keys in one
-   place), OpenAI, Anthropic, Google, plus Ollama/LM Studio for local. More is
-   cheap with the AI SDK; fewer is better tested.
+1. ~~**Provider list at launch.**~~ **Resolved: one shipped provider — OpenCode,
+   bundled — plus the Claude Code harness for Claude subscribers.** No provider
+   menu, no second integration to maintain.
 2. **Web build at launch, or desktop-first?** Desktop-first halves the surface
-   (no keychain problem, no IndexedDB quota surprises) and the web build is a
-   later port.
+   (no keychain problem, no IndexedDB quota surprises, no reduced PDF ingest) and
+   the web build is a later port. The bundled-provider decision points the same
+   way: one binary per platform is much easier to ship for desktop.
 3. **Default grading strictness.** The agent ships strict; a friendlier marker
    flatters the learner and hurts them in the exam.
