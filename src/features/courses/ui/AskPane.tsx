@@ -162,6 +162,7 @@ export function AskPane({
         turns={turns}
         connected={connected}
         disabledReason={disabledReason}
+        active={!hidden}
       />
 
       <form

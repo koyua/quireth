@@ -21,17 +21,19 @@ export function AskTranscript({
   turns,
   connected,
   disabledReason,
+  active = true,
 }: {
   turns: readonly AskTurnRecord[];
   connected: boolean;
   disabledReason: string;
+  active?: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const element = scrollRef.current;
     if (element) element.scrollTop = element.scrollHeight;
-  }, [turns]);
+  }, [turns, active]);
 
   return (
     <div

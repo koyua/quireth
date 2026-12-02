@@ -163,10 +163,8 @@ export function CourseWorkspace({
   const showTabs = docs.length > 0 || Boolean(lesson);
   const searchCourse: AskRetrieve =
     retrieve ??
-    (async (question) => {
-      const hits = await retrieveFor(course.id, question);
-      return citationsFromChunks(hits, docs);
-    });
+    (async (question) =>
+      citationsFromChunks(await retrieveFor(course.id, question), docs));
 
   return (
     <section className="chat-pane-background relative flex min-h-0 flex-1 flex-col">

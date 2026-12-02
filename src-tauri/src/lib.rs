@@ -32,7 +32,6 @@ mod menu;
 mod mono;
 #[cfg(target_os = "macos")]
 mod mono_chat;
-#[cfg(target_os = "macos")]
 mod mono_transcript;
 mod notes;
 mod notifications;
