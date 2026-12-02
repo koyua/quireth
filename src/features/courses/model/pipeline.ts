@@ -9,7 +9,13 @@ import { extractPdf, readPdfFile } from "./extract";
 import { addDoc, courseChunks, listDocs, putExtraction } from "./store";
 import type { DocMeta } from "./types";
 
-/** A page carrying fewer characters than this is treated as scanned/blank. */
+/** The prompt builder imports the whole pipeline surface from this module. */
+export { contextFor } from "./context";
+
+/**
+ * A page carrying fewer non-whitespace characters than this is treated as
+ * scanned or blank, matching the chunker's sparse-page rule.
+ */
 export const EMPTY_PAGE_CHARS = 40;
 
 export type IngestStage = "read" | "extract" | "outline" | "chunks" | "store";
@@ -109,8 +115,8 @@ const courseIndexes = new Map<string, CourseIndex>();
 
 /**
  * Build (or return) the search index for a course. The corpus is small enough
- * to keep in memory; the cache is dropped explicitly when a doc is ingested or
- * removed, never on a timer.
+ * to keep in memory; the cache is dropped explicitly when a doc changes, never
+ * on a timer.
  */
 export async function buildCourseIndex(
   courseId: string,

@@ -40,6 +40,8 @@ interface AgentSchema extends DBSchema {
 
 let handle: Promise<IDBPDatabase<AgentSchema>> | null = null;
 let cachedAgent: Agent | null = null;
+/** Holds a merged pedagogy only while storage refused to keep it. */
+let unsavedPedagogy: Pedagogy | null = null;
 
 /**
  * One connection for the app. A failed open is not cached, so a transient
@@ -124,9 +126,6 @@ export function savePedagogy(patch: Partial<Pedagogy>): Pedagogy {
   }
   return { ...next };
 }
-
-/** Holds a merged value only while storage refused to keep it. */
-let unsavedPedagogy: Pedagogy | null = null;
 
 function readStoredPedagogy(): string | null {
   try {

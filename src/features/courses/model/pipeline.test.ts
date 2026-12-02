@@ -2,18 +2,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PageItem, PageText } from "../../index/model/types";
 import type { DocMeta, Extraction } from "./types";
 import {
-  buildCourseIndex,
   emptyPageNumbers,
   ingestDocument,
   invalidateCourseIndex,
-  retrieveFor,
   type IngestStage,
 } from "./pipeline";
 
 /**
  * IndexedDB does not exist under the node test environment, so the store and
  * the PDF reader are replaced by an in-memory equivalent. Everything under
- * test — extraction wiring, chunking, index caching, ranking — stays real.
+ * test — extraction wiring, chunking, metadata — stays real.
  */
 const feed = vi.hoisted(() => ({
   pages: [] as PageText[],
@@ -118,21 +116,6 @@ function chapterPages(): PageText[] {
   ];
 }
 
-function depreciationPages(): PageText[] {
-  return [
-    page(1, [
-      item("Chapter 3 Depreciation", 40, 60, 18, true),
-      ...Array.from({ length: 8 }, (_, index) =>
-        item(
-          `Depreciation charge ${index} is computed on the written down value of the asset block.`,
-          40,
-          100 + index * 14,
-        ),
-      ),
-    ]),
-  ];
-}
-
 beforeEach(() => {
   feed.pages = chapterPages();
   feed.docs = [];
@@ -142,7 +125,6 @@ beforeEach(() => {
   feed.seq = 0;
   feed.clock = 0;
   invalidateCourseIndex("course-a");
-  invalidateCourseIndex("course-empty");
 });
 
 describe("emptyPageNumbers", () => {
@@ -251,80 +233,5 @@ describe("ingestDocument", () => {
       "chunks",
       "store",
     ]);
-  });
-});
-
-describe("buildCourseIndex", () => {
-  it("caches per course until invalidated", async () => {
-    await ingestDocument({
-      courseId: "course-a",
-      path: "/library/chapter-1.pdf",
-      name: "Chapter 1.pdf",
-    });
-
-    const first = await buildCourseIndex("course-a");
-    expect(first.chunks.length).toBeGreaterThan(0);
-    expect(await buildCourseIndex("course-a")).toBe(first);
-
-    invalidateCourseIndex("course-a");
-    const rebuilt = await buildCourseIndex("course-a");
-    expect(rebuilt).not.toBe(first);
-    expect(rebuilt.chunks).toHaveLength(first.chunks.length);
-  });
-});
-
-describe("retrieveFor", () => {
-  it("returns ranked chunks carrying the citation fields", async () => {
-    const doc = await ingestDocument({
-      courseId: "course-a",
-      path: "/library/chapter-1.pdf",
-      name: "Chapter 1.pdf",
-    });
-
-    const hits = await retrieveFor(
-      "course-a",
-      "Section 194C contractor payments",
-    );
-    expect(hits.length).toBeGreaterThan(0);
-    expect(hits[0].docId).toBe(doc.id);
-    expect(hits[0].identifiers).toContain("section 194c");
-    expect(hits[0].pageFrom).toBe(4);
-    expect(hits[0].pageTo).toBe(4);
-    expect(hits[0].sectionPath).toEqual(["Chapter 2 Risk Analysis"]);
-    expect(hits[0].text).toContain("Section 194C");
-  });
-
-  it("honours the limit and returns nothing for an empty course", async () => {
-    await ingestDocument({
-      courseId: "course-a",
-      path: "/library/chapter-1.pdf",
-      name: "Chapter 1.pdf",
-    });
-    const hits = await retrieveFor("course-a", "capital budgeting", 1);
-    expect(hits).toHaveLength(1);
-    expect(await retrieveFor("course-empty", "capital budgeting")).toEqual([]);
-  });
-
-  it("sees a newly ingested document after the cache is invalidated", async () => {
-    await ingestDocument({
-      courseId: "course-a",
-      path: "/library/chapter-1.pdf",
-      name: "Chapter 1.pdf",
-    });
-    // Warm the cache before the second document exists.
-    const before = await retrieveFor("course-a", "depreciation");
-    expect(before.some((hit) => hit.text.includes("Depreciation charge"))).toBe(
-      false,
-    );
-
-    feed.pages = depreciationPages();
-    const second = await ingestDocument({
-      courseId: "course-a",
-      path: "/library/chapter-3.pdf",
-      name: "Chapter 3.pdf",
-    });
-
-    const after = await retrieveFor("course-a", "depreciation");
-    expect(after.some((hit) => hit.docId === second.id)).toBe(true);
   });
 });

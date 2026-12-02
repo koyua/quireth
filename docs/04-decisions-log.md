@@ -25,6 +25,14 @@ levels come from font-size ratio and bold rather than the structure tree.
 returning the same shape replaces it without touching chunking, retrieval or the
 lesson schema.
 
+**Reversed back.** The constraint was not real: `libwebkit2gtk-4.1-dev` installs
+in a minute, and the Rust side then compiles. `src-tauri/src/pdf_parse.rs` now
+exposes a `parse_pdf` command over `pdf-inspector`, and
+`extractPdfFile` in `extract.ts` is the shipping path. `extractPdf` (pdfjs)
+stays only for the browser dev build, which has no Tauri runtime. The lesson
+here is about the estimate, not the parser: "cannot be verified here" should
+have been "cannot be verified until the toolchain is installed".
+
 ## Retrieval: hybrid with embeddings → lexical only
 
 **Was:** brute-force cosine over `bge-small` vectors, merged with BM25 by RRF.

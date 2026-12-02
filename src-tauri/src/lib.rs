@@ -29,11 +29,10 @@ mod macos;
 mod macos_background;
 mod mcp;
 mod menu;
-mod mobile_access;
-mod mobile_router;
 mod mono;
 #[cfg(target_os = "macos")]
 mod mono_chat;
+#[cfg(target_os = "macos")]
 mod mono_transcript;
 mod notes;
 mod notifications;
@@ -42,12 +41,11 @@ mod pi_usage;
 mod project_logo;
 mod provider_session_transfer;
 mod pty;
+mod pdf_parse;
 #[cfg(target_os = "macos")]
 mod quick_composer;
 mod rate_limits;
 mod reminders;
-mod remote;
-mod remote_ssh;
 mod resources;
 mod search;
 mod session_store;
@@ -277,13 +275,11 @@ pub fn run() {
         })
         .manage(harness::HarnessHost::new())
         .manage(pty::PtyHost::new())
-        .manage(remote::RemoteConnections::default())
         .manage(window_transfer::WindowTransferState::new())
         .setup(|app| {
             harness::reap_orphaned_harness_processes();
             session_store::init(app.handle())?;
             control::init(app.handle())?;
-            mobile_access::init(app.handle())?;
             reminders::init(app.handle());
             checkpoint::init(app.handle())?;
             menu::install(app.handle())?;
@@ -311,23 +307,7 @@ pub fn run() {
             menu::dispatch(app, event.id().as_ref());
         })
         .invoke_handler(tauri::generate_handler![
-            mobile_access::mobile_status,
-            mobile_access::mobile_configure,
-            mobile_access::mobile_invite,
-            mobile_access::mobile_cancel_invite,
-            mobile_access::mobile_revoke,
-            mobile_access::mobile_publish,
-            mobile_access::mobile_reply,
-            mobile_access::mobile_push,
-            remote::remote_machines,
-            remote::remote_connect,
-            remote::remote_disconnect,
-            remote::remote_request,
-            remote::remote_ssh_begin,
-            remote::remote_ssh_reconnect,
-            remote::remote_ssh_poll,
-            remote::remote_ssh_answer,
-            remote::remote_ssh_cancel,
+            pdf_parse::parse_pdf,
             control::control_enable,
             control::control_disable,
             control::control_reply,
@@ -707,7 +687,6 @@ pub fn run() {
             window::request_quit(handle);
         }
         tauri::RunEvent::Exit => {
-            handle.state::<remote::RemoteConnections>().shutdown();
             reap_harness_children(handle);
         }
         _ => {}

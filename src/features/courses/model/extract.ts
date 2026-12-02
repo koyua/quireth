@@ -67,6 +67,27 @@ export async function extractPdf(
   return pages;
 }
 
+/** The shape `parse_pdf` returns; keys are camelCase on the Rust side. */
+type ParsedPdf = { pages: PageText[] };
+
+/**
+ * Parse a PDF through the native parser.
+ *
+ * This is the shipping path: `pdf-inspector` in Rust reads the tagged
+ * structure tree and the page's drawing operations, which is what gets heading
+ * levels and tables right in a real textbook. `extractPdf` above stays for the
+ * browser dev build, where no Tauri runtime exists.
+ */
+export async function extractPdfFile(
+  path: string,
+  onProgress?: (done: number, total: number) => void,
+): Promise<PageText[]> {
+  const { invoke } = await import("@tauri-apps/api/core");
+  const parsed = await invoke<ParsedPdf>("parse_pdf", { path });
+  onProgress?.(parsed.pages.length, parsed.pages.length);
+  return parsed.pages;
+}
+
 /**
  * Read a PDF the learner picked. Tauri serves local files over the asset
  * protocol; there is no filesystem command in the app because nothing else
