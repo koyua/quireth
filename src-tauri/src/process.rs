@@ -12,7 +12,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{mpsc, Mutex};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(not(windows))]
+use std::time::Instant;
 
 use tauri::{AppHandle, Manager, State};
 
@@ -20,6 +22,7 @@ use crate::dirs_home;
 use crate::fs::expand_home;
 
 const DEFAULT_PROVIDER_ACCOUNT_ID: &str = "default";
+#[cfg(not(windows))]
 const KILL_ESCALATE: Duration = Duration::from_secs(2);
 #[cfg(not(windows))]
 const KILL_ALL_GRACE: Duration = Duration::from_millis(300);
