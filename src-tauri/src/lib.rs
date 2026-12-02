@@ -2,7 +2,6 @@ use tauri::Manager;
 
 mod artifacts;
 mod automations;
-mod azure_devops;
 mod background_work;
 mod chat_background;
 mod checkpoint;
@@ -27,7 +26,7 @@ mod menu;
 mod model_keys;
 mod mono;
 #[cfg(target_os = "macos")]
-mod mono_chat;
+mod chat;
 mod mono_transcript;
 mod notes;
 mod notifications;
@@ -277,7 +276,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             {
                 quick_composer::init(app.handle())?;
-                mono_chat::init(app.handle())?;
+                chat::init(app.handle())?;
                 macos::install_dock_menu(app.handle());
                 if let Some(window) = app.get_webview_window("main") {
                     macos::install(&window);
@@ -394,15 +393,6 @@ pub fn run() {
             gitlab::gitlab_work_item_thread,
             gitlab::gitlab_work_item_comment,
             gitlab::gitlab_mr_diff,
-            azure_devops::azure_devops_status,
-            azure_devops::azure_devops_set_config,
-            azure_devops::azure_devops_repo,
-            azure_devops::azure_devops_list_work_items,
-            azure_devops::azure_devops_list_todos,
-            azure_devops::azure_devops_work_item_details,
-            azure_devops::azure_devops_work_item_thread,
-            azure_devops::azure_devops_work_item_comment,
-            azure_devops::azure_devops_mr_diff,
             linear::linear_status,
             linear::linear_set_token,
             linear::linear_list_teams,
@@ -565,27 +555,27 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             quick_composer::git_popup::quick_composer_dismiss,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_chat_sync,
+            chat::chat_sync,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_chat_publish,
+            chat::chat_publish,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_chat_state,
+            chat::chat_state,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_chat_ready,
+            chat::chat_ready,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_chat_action,
+            chat::chat_action,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_chat_take,
+            chat::chat_take,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_chat_accept,
+            chat::chat_accept,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_chat_reply,
+            chat::chat_reply,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_chat_keep_alive,
+            chat::chat_keep_alive,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_chat_switch,
+            chat::chat_switch,
             #[cfg(target_os = "macos")]
-            mono_chat::mono_menu_bar_set_visible,
+            chat::mono_menu_bar_set_visible,
             window_transfer::stage_window_transfer,
             window_transfer::take_window_transfer,
             chat_background::save_chat_background,
@@ -632,7 +622,7 @@ pub fn run() {
                 .any(|window| window.label() != label);
             control::window_closed(handle, &label);
             #[cfg(target_os = "macos")]
-            mono_chat::window_closed(handle, &label);
+            chat::window_closed(handle, &label);
             if !other_window {
                 reap_children(handle);
             }

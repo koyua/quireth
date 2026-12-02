@@ -22,8 +22,8 @@ mod menu_bar;
 
 const TRAY: &str = "mono-menu-bar";
 const SELECT: &str = "mono-chat:";
-const CHANGED: &str = "mono_chat_changed";
-const REQUEST: &str = "mono_chat_request";
+const CHANGED: &str = "chat_changed";
+const REQUEST: &str = "chat_request";
 /// A 384pt conversation plus the 56pt Mono rail beside it.
 const WIDTH: f64 = 440.0;
 const HEIGHT: f64 = 560.0;
@@ -362,7 +362,7 @@ fn panel(app: &AppHandle, window: &WebviewWindow) -> Result<String, String> {
 }
 
 #[tauri::command]
-pub fn mono_chat_sync(
+pub fn chat_sync(
     app: AppHandle,
     window: WebviewWindow,
     monos: Vec<MonoEntry>,
@@ -545,7 +545,7 @@ fn switch(app: &AppHandle, window: &WebviewWindow, to: &str) -> Result<(), Strin
 }
 
 #[tauri::command]
-pub fn mono_chat_switch(
+pub fn chat_switch(
     app: AppHandle,
     window: WebviewWindow,
     from: String,
@@ -676,7 +676,7 @@ fn build(app: &AppHandle, mono_id: &str) -> tauri::Result<WebviewWindow> {
 }
 
 #[tauri::command]
-pub async fn mono_chat_ready(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+pub async fn chat_ready(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
     panel(&app, &window)?;
     let (tx, mut rx) = tauri::async_runtime::channel(1);
     let handle = app.clone();
@@ -713,7 +713,7 @@ pub async fn mono_chat_ready(app: AppHandle, window: WebviewWindow) -> Result<()
 }
 
 #[tauri::command]
-pub fn mono_chat_state(app: AppHandle, window: WebviewWindow) -> Result<View, String> {
+pub fn chat_state(app: AppHandle, window: WebviewWindow) -> Result<View, String> {
     let id = panel(&app, &window)?;
     Ok(app
         .state::<MonoChatState>()
@@ -725,7 +725,7 @@ pub fn mono_chat_state(app: AppHandle, window: WebviewWindow) -> Result<View, St
 }
 
 #[tauri::command]
-pub fn mono_chat_publish(
+pub fn chat_publish(
     app: AppHandle,
     window: WebviewWindow,
     mono_id: String,
@@ -744,7 +744,7 @@ pub fn mono_chat_publish(
 }
 
 #[tauri::command]
-pub fn mono_chat_take(app: AppHandle, window: WebviewWindow) -> Result<Vec<Request>, String> {
+pub fn chat_take(app: AppHandle, window: WebviewWindow) -> Result<Vec<Request>, String> {
     workspace(&window)?;
     Ok(app
         .state::<MonoChatState>()
@@ -759,7 +759,7 @@ pub fn mono_chat_take(app: AppHandle, window: WebviewWindow) -> Result<Vec<Reque
 }
 
 #[tauri::command]
-pub fn mono_chat_accept(app: AppHandle, window: WebviewWindow, id: u32) -> Result<bool, String> {
+pub fn chat_accept(app: AppHandle, window: WebviewWindow, id: u32) -> Result<bool, String> {
     workspace(&window)?;
     Ok(app
         .state::<MonoChatState>()
@@ -770,7 +770,7 @@ pub fn mono_chat_accept(app: AppHandle, window: WebviewWindow, id: u32) -> Resul
 }
 
 #[tauri::command]
-pub fn mono_chat_reply(
+pub fn chat_reply(
     app: AppHandle,
     window: WebviewWindow,
     id: u32,
@@ -813,7 +813,7 @@ pub fn mono_chat_reply(
 }
 
 #[tauri::command]
-pub async fn mono_chat_action(
+pub async fn chat_action(
     app: AppHandle,
     window: WebviewWindow,
     mono_id: String,
@@ -884,7 +884,7 @@ pub async fn mono_chat_action(
 }
 
 #[tauri::command]
-pub fn mono_chat_keep_alive(app: AppHandle, window: WebviewWindow) -> bool {
+pub fn chat_keep_alive(app: AppHandle, window: WebviewWindow) -> bool {
     let state = app.state::<MonoChatState>();
     let inner = state.0.lock().unwrap();
     inner.views.keys().any(|id| {
