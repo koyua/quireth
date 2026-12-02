@@ -289,7 +289,7 @@ mod platform {
 
     define_class!(
         #[unsafe(super(NSObject))]
-        #[name = "MonoCodeNotificationDelegate"]
+        #[name = "quirethNotificationDelegate"]
         #[ivars = DelegateIvars]
         struct Delegate;
 

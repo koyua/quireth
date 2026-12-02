@@ -14,7 +14,7 @@ use windows_sys::Win32::System::{
 
 static MANAGED_JOB: OnceLock<Result<OwnedHandle, i32>> = OnceLock::new();
 
-/// Restrict DLL lookup before the first PTY is opened. MonoCode itself stays
+/// Restrict DLL lookup before the first PTY is opened. quireth itself stays
 /// outside the job so relaunches and external applications do not inherit it.
 pub(crate) fn initialize() -> io::Result<()> {
     unsafe {
@@ -71,7 +71,7 @@ pub(crate) fn spawn_pty(
     command: portable_pty::CommandBuilder,
 ) -> Result<Box<dyn portable_pty::Child + Send + Sync>, String> {
     let job = managed_job().map_err(|err| err.to_string())?;
-    // The vendored portable-pty that MonoCode shipped had a
+    // The vendored portable-pty that quireth shipped had a
     // `spawn_command_in_job(slave, handle)` extension that placed the PTY's
     // child into our job object. quireth has no terminal pane, so this path is
     // never taken; the plain spawn keeps the crate on its published API rather

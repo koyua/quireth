@@ -28,7 +28,7 @@ type Mode = "study" | "practice";
  * The quireth shell.
  *
  * Deliberately small. Everything that used to live here — sessions, tabs,
- * workspaces, the project rail — belonged to MonoCode's agent IDE. What is kept
+ * workspaces, the project rail — belonged to quireth's agent IDE. What is kept
  * from that shell is the part that was worth forking for: the theme engine, the
  * glass, and the background-effect layer, none of which live in this file.
  *
