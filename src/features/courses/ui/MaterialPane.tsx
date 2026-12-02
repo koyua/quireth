@@ -66,7 +66,7 @@ export function MaterialPane({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-none">
       <div className="mx-auto w-full max-w-[68ch] px-6 pb-16">
-        <PaneHeader className="mt-7">
+        <PaneHeader className="mt-7 h-auto min-h-9 flex-wrap">
           <h2 className="min-w-0 truncate">Documents</h2>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <SecondaryButton onClick={onAddPdf} disabled={working}>

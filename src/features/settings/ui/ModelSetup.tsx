@@ -39,6 +39,7 @@ export function ModelSetup({ onClose }: { onClose: () => void }) {
           provider={connection.provider}
           model={connection.model}
           onRecheck={connection.recheck}
+          onForget={connection.forget}
         />
 
         <p className="mt-2 text-[10.5px] leading-relaxed text-content/30">

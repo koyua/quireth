@@ -45,6 +45,16 @@ function Empty({
   );
 }
 
+export type PracticeWorkspaceProps = {
+  courseId: string;
+  /** The course's questions. Absent means the course has none yet. */
+  questions?: readonly Question[];
+  gradeAnswer?: GradeAnswer;
+  onSchedule?: (card: PracticeCard) => void;
+  /** Injectable clock; defaults to the system clock. */
+  now?: () => Date;
+};
+
 /**
  * The practice surface: what is queued, the blank answer sheet, and the marked
  * sheet. It owns the tab and the selection only; scheduling and grading live in
@@ -57,16 +67,14 @@ export function PracticeWorkspace({
   gradeAnswer,
   onSchedule,
   now,
-}: {
-  courseId: string;
-  /** The course's questions. Absent means the course has none yet. */
-  questions?: readonly Question[];
-  gradeAnswer?: GradeAnswer;
-  onSchedule?: (card: PracticeCard) => void;
-  /** Injectable clock; defaults to the system clock. */
-  now?: () => Date;
-}) {
-  const practice = usePractice({ courseId, questions, gradeAnswer, onSchedule, now });
+}: PracticeWorkspaceProps) {
+  const practice = usePractice({
+    courseId,
+    questions,
+    gradeAnswer,
+    onSchedule,
+    now,
+  });
   const [tab, setTab] = useState<PracticeTab>("queued");
   const disabledReason = gradeAnswer ? undefined : "The model is not connected yet.";
 
@@ -85,11 +93,12 @@ export function PracticeWorkspace({
   }
 
   const result = practice.result;
+  const nextLater = practice.later[0];
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
       <div className="mx-auto w-full max-w-[68ch] shrink-0 px-6">
-        <PaneHeader className="mt-2 border-b-0 px-0">
+        <PaneHeader className="mt-2">
           <h1 className="text-[16px] leading-none font-medium tracking-tight text-content/90">
             Practice
           </h1>
@@ -153,13 +162,17 @@ export function PracticeWorkspace({
             />
           ) : (
             <Empty
-              title="Nothing is due right now."
+              title={
+                questions.length === 0
+                  ? "Nothing to practice yet."
+                  : "Nothing is due right now."
+              }
               body={
                 questions.length === 0
                   ? "This course has no practice questions yet. Once questions are added, what is due appears here and each answer sets the next review."
-                  : practice.next
+                  : nextLater
                     ? `The next question comes back ${dueLabel(
-                        practice.next.card.scheduling.due,
+                        nextLater.card.scheduling.due,
                         practice.now,
                       )}. You can still open it early from the queue.`
                     : "The queue is clear. Later questions come back on their own schedule."
@@ -172,6 +185,7 @@ export function PracticeWorkspace({
           <MarkedResult
             question={result.question}
             result={result.result}
+            notice={practice.gradingError}
             onNext={practice.next ? next : undefined}
             onQueue={() => setTab("queued")}
             onPracticeAgain={() => start(result.question.id)}

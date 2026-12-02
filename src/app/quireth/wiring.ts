@@ -9,8 +9,22 @@ import { loadAgent, loadPedagogy } from "../../features/agent/model/store";
 import { composeTurn } from "../../features/agent/model/compose";
 import { lessonPrompt } from "../../features/lesson/model/prompt";
 import { parseLesson } from "../../features/lesson/model/parse";
+import { setLesson } from "../../features/lesson/model/library";
 import { runTurn } from "../../integrations/harness/quireth/runTurn";
 import type { RankedChunk } from "../../features/index/model/rank";
+import type {
+  GradeResult,
+  Question,
+  SourceRef,
+} from "../../features/practice/model/types";
+import { parseGrade, rubricPrompt } from "../../features/practice/model/rubric";
+
+/** The shape `PracticeWorkspace` injects, named once so wiring can type it. */
+export type GradeAnswer = (input: {
+  question: Question;
+  answer: string;
+  sourceChunks: readonly SourceRef[];
+}) => Promise<GradeResult>;
 
 /**
  * The app layer's binding of the workspace's model-shaped props.
@@ -188,5 +202,57 @@ export const generateLesson: GenerateLesson = async ({ course, docs }) => {
     },
   });
 
-  return parseLesson(jsonFrom(reply));
+  const lesson = parseLesson(jsonFrom(reply));
+  // Practice is a sibling of the workspace, so the lesson goes where both can
+  // see it rather than into the pane that happened to request it.
+  setLesson(course.id, lesson);
+  return lesson;
+};
+
+/**
+ * Blank-page marking. The prompt is the rubric, so the model is never asked to
+ * decide what is worth a mark — only whether the learner wrote each point.
+ * `parseGrade` then clamps every award against the scheme, which means a
+ * wandering reply still produces a verdict that matches the exam.
+ */
+export const gradeAnswer: GradeAnswer = async ({
+  question,
+  answer,
+  sourceChunks,
+}) => {
+  const model = requireModel();
+
+  const { system, user } = composeTurn({
+    agent: await loadAgent(),
+    pedagogy: loadPedagogy(),
+    mode: "chat",
+    courseName: "",
+    history: [],
+    userMessage: rubricPrompt({ question, answer, strictness: "strict" }),
+    retrievedContext: sourceChunks
+      .map(
+        (chunk) =>
+          `${chunk.doc}${chunk.page ? ` p. ${chunk.page}` : ""}\n${
+            chunk.excerpt ?? ""
+          }`,
+      )
+      .join("\n\n"),
+  });
+
+  let reply = "";
+  await runTurn({
+    system,
+    user,
+    model,
+    cwd: workingDir,
+    onDelta: (text) => {
+      reply += text;
+    },
+    onDone: () => undefined,
+    onError: (message) => {
+      throw new Error(message);
+    },
+  });
+
+  return parseGrade(reply, question, "strict");
 };

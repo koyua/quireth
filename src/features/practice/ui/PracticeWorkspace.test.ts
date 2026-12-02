@@ -135,7 +135,6 @@ describe("PracticeWorkspace", () => {
   it("persists a graded attempt and schedules the card forward", async () => {
     const startedAt = Date.now();
     const calls: { answer: string; questionId: string; sources: number }[] = [];
-    const onSchedule = () => undefined;
     const gradeAnswer: GradeAnswer = async (input) => {
       calls.push({
         answer: input.answer,
@@ -151,7 +150,6 @@ describe("PracticeWorkspace", () => {
         questions: [question],
         gradeAnswer,
         onSchedule: (card) => {
-          onSchedule();
           scheduled.push(card.questionId);
         },
       }),

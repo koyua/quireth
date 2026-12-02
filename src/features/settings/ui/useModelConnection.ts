@@ -45,6 +45,25 @@ export async function resolveWorkingDir(): Promise<string> {
 const PI = "pi" as const;
 const EMPTY_MODELS: readonly ModelOption[] = [];
 
+/**
+ * Applies the stored choice without mounting any screen, for app start.
+ *
+ * Safe to call before the panel exists and safe to call twice: the probe
+ * deduplicates and `connectModel` is idempotent. A missing pi is applied as
+ * "no model" so quireth keeps refusing instead of starting a turn that cannot
+ * run.
+ */
+export async function restoreModelConnection(): Promise<void> {
+  const choice = loadChoice();
+  const workingDir = await resolveWorkingDir();
+  try {
+    await probeHarnessAvailability();
+  } catch {
+    // A failed probe reads as "not available"; nothing else to do.
+  }
+  connectModel(isHarnessAvailable(PI) ? choice : null, workingDir);
+}
+
 export type ModelConnection = {
   choice: ModelChoice | null;
   provider: Provider | undefined;
@@ -80,6 +99,8 @@ export function useModelConnection(): ModelConnection {
   const [probed, setProbed] = useState(hasProbedHarnessAvailability);
   const [rechecking, setRechecking] = useState(false);
 
+  // Subscribing is the point: any probe result re-renders this screen. The
+  // snapshot is a version counter, so it is not read directly.
   useSyncExternalStore(
     subscribeHarnessAvailability,
     getHarnessAvailabilitySnapshot,
@@ -126,20 +147,18 @@ export function useModelConnection(): ModelConnection {
   }, [choice, available, workingDir]);
 
   const selectProvider = useCallback((providerId: string) => {
-    setChoice((current) => {
-      const next = chooseProvider(current, providerId);
-      if (next) saveChoice(next);
-      return next;
-    });
+    setChoice((current) => chooseProvider(current, providerId));
   }, []);
 
   const selectModel = useCallback((modelId: string) => {
-    setChoice((current) => {
-      const next = chooseModel(current, modelId);
-      if (next) saveChoice(next);
-      return next;
-    });
+    setChoice((current) => chooseModel(current, modelId));
   }, []);
+
+  // Persistence is an effect, not part of the updater: StrictMode invokes
+  // updaters twice, and a storage write is not a pure calculation.
+  useEffect(() => {
+    if (choice) saveChoice(choice);
+  }, [choice]);
 
   const forget = useCallback(() => {
     clearChoice();

@@ -41,6 +41,7 @@ export function AnswerSheet({
   const area = useRef<HTMLTextAreaElement>(null);
   const disabled = Boolean(disabledReason);
   const message = blankError ?? error;
+  const words = wordCount(draft);
   const required = question.markingPoints.filter((point) => point.required).length;
 
   function submit() {
@@ -118,7 +119,7 @@ export function AnswerSheet({
           />
           <div className="flex items-center justify-between border-t border-stroke/50 px-4 py-2">
             <span className="text-[10.5px] text-content/30 tabular-nums">
-              {wordCount(draft)} {wordCount(draft) === 1 ? "word" : "words"}
+              {words} {words === 1 ? "word" : "words"}
             </span>
             <span className="text-[10px] text-content/25">
               Ctrl/⌘ + Enter to mark

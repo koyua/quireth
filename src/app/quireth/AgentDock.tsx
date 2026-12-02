@@ -2,12 +2,17 @@ import { SlidersHorizontal } from "../../shared/ui/icons";
 
 /**
  * One agent, always the same one. This dock is its home: identity above,
- * appearance behind the sliders. There is no agent switcher, by design.
+ * appearance behind the sliders, the model behind the identity itself. There is
+ * no agent switcher, by design.
  */
 export function AgentDock({
   onOpenAppearance,
+  onOpenModel,
+  connected,
 }: {
   onOpenAppearance: () => void;
+  onOpenModel: () => void;
+  connected: boolean;
 }) {
   return (
     <div className="mt-auto border-t border-stroke/50 px-2 py-2">
@@ -18,12 +23,16 @@ export function AgentDock({
         >
           Q
         </div>
-        <div className="min-w-0 flex-1">
+        <button
+          type="button"
+          onClick={onOpenModel}
+          className="min-w-0 flex-1 rounded-md text-left transition-colors hover:text-content/90"
+        >
           <div className="truncate text-[12.5px] text-content/85">quireth</div>
           <div className="truncate text-[10.5px] text-content/35">
-            no model connected
+            {connected ? "model connected" : "no model connected — set up"}
           </div>
-        </div>
+        </button>
         <button
           type="button"
           aria-label="Appearance"

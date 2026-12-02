@@ -34,6 +34,7 @@ export function ConnectionStatus({
   provider,
   model,
   onRecheck,
+  onForget,
 }: {
   available: boolean;
   probed: boolean;
@@ -43,6 +44,7 @@ export function ConnectionStatus({
   provider: Provider | undefined;
   model: ModelOption | undefined;
   onRecheck: () => void;
+  onForget: () => void;
 }) {
   if (!probed) {
     return (
@@ -127,6 +129,9 @@ export function ConnectionStatus({
             </p>
           ) : null}
         </div>
+        {connected ? (
+          <SecondaryButton onClick={onForget}>Disconnect</SecondaryButton>
+        ) : null}
       </div>
     </div>
   );

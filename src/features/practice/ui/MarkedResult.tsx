@@ -19,6 +19,10 @@ const VERDICT: Record<GradeResult["verdict"], string> = {
   fail: "Below the exam floor.",
 };
 
+/** Mirrors rubric.ts: 60% passes, 40% is the borderline floor. */
+const PASS_PERCENT = 60;
+const FLOOR_PERCENT = 40;
+
 function percentOf(result: GradeResult): number {
   if (!(result.totalAvailable > 0)) return 0;
   return Math.round((result.totalAwarded / result.totalAvailable) * 100);
@@ -43,18 +47,28 @@ export function MarkedResult({
   onNext,
   onPracticeAgain,
   onQueue,
+  notice = null,
 }: {
   question: Question;
   result: GradeResult;
   onNext?: () => void;
   onPracticeAgain?: () => void;
   onQueue?: () => void;
+  /** A storage or save warning the caller needs shown with the result. */
+  notice?: string | null;
 }) {
   const [rulesOpen, setRulesOpen] = useState(false);
   const rows = rowsOf(question, result);
   const missed = rows.filter((row) => row.missed);
   const earned = rows.filter((row) => !row.missed);
   const percent = percentOf(result);
+  const requiredMissed = rows.some((row) => row.missed && row.point.required);
+  const verdict =
+    result.verdict === "borderline" &&
+    requiredMissed &&
+    percent >= PASS_PERCENT
+      ? "Borderline — a required point was missed."
+      : VERDICT[result.verdict];
 
   return (
     <div className="mx-auto w-full max-w-[68ch] px-6 pt-6 pb-10">
@@ -69,19 +83,19 @@ export function MarkedResult({
 
       <div className="mt-4 flex items-end justify-between gap-6">
         <div>
-          <p className="text-[40px] leading-none font-medium tracking-[-0.03em] text-content/90 tabular-nums">
+          <p className="text-[18px] leading-none font-medium tracking-[-0.02em] text-content/85 tabular-nums">
             {formatMark(result.totalAwarded)}
-            <span className="text-[18px] font-normal text-content/25">
+            <span className="text-[12.5px] font-normal text-content/30">
               {" "}
               / {formatMark(result.totalAvailable)}
             </span>
           </p>
-          <p className="mt-2 text-[11px] text-content/40 tabular-nums">
-            {percent}% · pass is 60%
+          <p className="mt-1.5 text-[10.5px] text-content/35 tabular-nums">
+            {percent}% · pass is {PASS_PERCENT}%
           </p>
         </div>
         <p className="max-w-[26ch] text-right text-[12px] leading-snug text-content/60">
-          {VERDICT[result.verdict]}
+          {verdict}
         </p>
       </div>
 
@@ -91,11 +105,15 @@ export function MarkedResult({
           <p className="mt-0.5 text-[10px] text-content/35">Your mark</p>
         </div>
         <div className="px-3 py-2.5">
-          <p className="text-[13px] text-content/55 tabular-nums">60%</p>
+          <p className="text-[13px] text-content/55 tabular-nums">
+            {PASS_PERCENT}%
+          </p>
           <p className="mt-0.5 text-[10px] text-content/35">Pass standard</p>
         </div>
         <div className="py-2.5 pl-3">
-          <p className="text-[13px] text-content/40 tabular-nums">40%</p>
+          <p className="text-[13px] text-content/40 tabular-nums">
+            {FLOOR_PERCENT}%
+          </p>
           <p className="mt-0.5 text-[10px] text-content/35">Exam floor</p>
         </div>
       </div>
@@ -103,6 +121,11 @@ export function MarkedResult({
         <p className="mt-2 text-[10.5px] leading-relaxed text-content/35">
           The exam allots {formatMark(question.marks)} marks to this question;
           the marked scheme totals {formatMark(result.totalAvailable)}.
+        </p>
+      ) : null}
+      {notice ? (
+        <p className="mt-3 border-l-2 border-stroke pl-3 text-[11.5px] leading-relaxed text-content/55">
+          {notice}
         </p>
       ) : null}
 

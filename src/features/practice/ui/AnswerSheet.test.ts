@@ -104,6 +104,7 @@ describe("AnswerSheet", () => {
     const area = container.querySelector("textarea");
     if (!area) throw new Error("Expected a textarea.");
     await setText(area, "  A temporary difference arises.  ");
+    expect(container.textContent).toContain("4 words");
     await act(async () => {
       area.dispatchEvent(
         new KeyboardEvent("keydown", {
@@ -117,7 +118,7 @@ describe("AnswerSheet", () => {
     expect(calls).toEqual(["A temporary difference arises."]);
   });
 
-  it("counts words and keeps the submit inert without a model", async () => {
+  it("keeps the submit inert without a model", async () => {
     const container = await render(
       createElement(AnswerSheet, {
         question,
