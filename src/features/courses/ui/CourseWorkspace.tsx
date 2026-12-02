@@ -214,7 +214,10 @@ export function CourseWorkspace({
           modelConnected={Boolean(generateLesson)}
           onAddPdf={() => void handleAddPdf()}
           onGenerate={() => void generate()}
-          onRemove={(doc) => library.removeDocument(doc.id)}
+          onRemove={async (doc) => {
+            await library.removeDocument(doc.id);
+            setLesson(null);
+          }}
         />
       )}
 

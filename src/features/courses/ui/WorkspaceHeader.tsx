@@ -84,6 +84,7 @@ export function WorkspaceHeader({
           ) : null}
           <button
             type="button"
+            disabled={disabled}
             onClick={onNewCourse}
             className={BUTTON_QUIET}
           >

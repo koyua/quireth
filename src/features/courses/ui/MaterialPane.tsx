@@ -77,7 +77,7 @@ export function MaterialPane({
             <button
               type="button"
               onClick={onGenerate}
-              disabled={!canGenerate || generating}
+              disabled={!canGenerate || generating || working}
               title={
                 modelConnected
                   ? "Generate a lesson from these documents"

@@ -111,6 +111,7 @@ export function useCourses() {
         setSelectedId(course.id);
         writeStoredCourseId(localStore(), course.id);
         setDocs([]);
+        setDocsLoading(false);
         return course;
       } catch (cause) {
         setError(messageOf(cause, "Could not create the course."));
