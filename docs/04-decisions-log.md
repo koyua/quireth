@@ -81,3 +81,33 @@ vocabulary (`HarnessId`, `Block`, `ToolPreview`, model catalog), which pi speaks
 
 **Cost:** quireth has no transcript persistence yet; that is now its own work
 rather than inherited work.
+
+## Harness: pi → own three-protocol client
+
+**Was:** `pi` as the only way to a model — a coding agent with a tool loop, a
+shell, skills, MCP and a Node runtime, invoked as a child process for three
+single-turn structured jobs.
+
+**Now:** a protocol layer with three adapters (OpenAI-compatible
+`/chat/completions`, Anthropic `/v1/messages`, Gemini
+`streamGenerateContent`), a bounded tool loop of eight turns and 40k characters
+of tool output, a provider catalog of one line per provider, and keys in the OS
+keychain.
+
+**Why:** quireth asked a coding agent to do a tutor's job. Everything pi brought
+that a lesson did not need — shell, file writes, git, MCP, a 170 MB bundle and a
+Node runtime — was paid for on every machine and carried as an install step the
+learner had to get right before quireth could start. Three wire formats are less
+code than one harness, and they put the key where the learner expects it: in the
+OS keychain, not in `~/.pi/agent/auth.json`.
+
+**Cost:** pi's provider sign-ins are gone. A ChatGPT Plus subscriber now needs
+an OpenAI API key rather than a plan login, and a Claude Pro/Max subscriber
+needs an Anthropic key — Anthropic allows plan sign-in only inside Claude Code,
+so pi never solved that one either. Model lists ship with the build and go
+stale; the provider's own error is what the learner sees when one is retired.
+
+**Reversal path:** `protocol.ts` is the whole contract. An adapter that speaks a
+new wire format is one file and one `Protocol` value; `createAdapter` is the
+only place that chooses one. Nothing above the adapter knows which provider
+answered.

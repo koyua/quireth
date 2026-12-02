@@ -27,10 +27,12 @@ wrong comes back sooner.
 ## What it does not do
 
 - No account, no sync, no telemetry. Your PDFs stay where they are on disk.
-- No bundled model. You connect a plan you already pay for — ChatGPT, GitHub
-  Copilot, SuperGrok, Meta Muse, Kimi, Z.AI, Qwen or Xiaomi — or an API key.
-- No Claude Pro/Max subscription: Anthropic only permits plan sign-in inside
-  Claude Code. Use an Anthropic API key instead.
+- No bundled model and no inference bill on us. You paste an API key from a
+  provider you already pay: OpenAI, Anthropic, Google, or a gateway that
+  fronts them. The key goes into your OS keychain, not into a quireth account.
+- No Claude Pro/Max subscription. Anthropic permits plan sign-in only inside
+  Claude Code; use an Anthropic API key. The same goes for ChatGPT plans.
+- No image models. A lesson is text, formulas and vector figures.
 
 ## How it is put together
 
@@ -38,12 +40,13 @@ wrong comes back sooner.
 |---|---|
 | Shell | Tauri 2 · Vite 7 · React 19 · TypeScript 5.8 |
 | Design | Tailwind v4 `@theme` tokens, glass and background effects inherited from MonoCode |
-| Model | `pi`, one bundled harness, one provider surface |
-| Parsing | `pdfjs-dist` in the webview → positioned text with font size |
+| Model | three wire protocols — OpenAI Chat Completions, Anthropic Messages, Gemini — behind one adapter interface; keys in the OS keychain |
+| Agent | a bounded tool loop over four read-only course tools: list, search, read page, read section |
+| Parsing | `parse_pdf` (Rust, `pdf-inspector`) in the packaged app; `pdfjs-dist` for the browser dev build |
 | Retrieval | BM25 + identifier pinning, merged by reciprocal rank fusion. No vectors. |
 | Lesson | `zod` schema → validated document model → renderer with KaTeX |
 | Practice | examiner-strict rubric marking · `ts-fsrs` scheduling |
-| Storage | IndexedDB for metadata and derived text. PDFs are never moved or copied. |
+| Storage | IndexedDB for courses, derived text, lessons and practice state. PDFs are never moved or copied. |
 
 ## Running it
 
@@ -51,6 +54,10 @@ wrong comes back sooner.
 npm install
 npm run tauri:dev
 ```
+
+Then open **Model** in the sidebar, pick a provider, paste a key, and choose a
+model. The key is checked against the provider's model list and stored by the
+OS; the choice is the only thing quireth remembers for itself.
 
 Building the desktop binary needs the platform webview toolchain — on Debian or
 Ubuntu that is `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`,
@@ -64,11 +71,13 @@ npx vite build       # frontend bundle
 
 ## Status
 
-The foundation is built and tested — ingest, chunking, retrieval, the lesson
-model and renderer, fourteen figures, grading and scheduling. The screens, the
-agent's turn loop and packaging are being wired now. This is a tool, not a
-product launch: it ships as a binary you run, with no domain and no account
-system behind it.
+The whole path is built and tested — ingest, chunking, retrieval, the lesson
+model and renderer, fourteen figures, the provider-agnostic turn loop with
+course tools, grading, scheduling, and lessons that survive a restart. The
+OpenAI-compatible and Anthropic adapters have been proved against live
+endpoints; the Gemini adapter is proved against its wire fixtures. This is a
+tool, not a product launch: it ships as a binary you run, with no domain and
+no account system behind it.
 
 `docs/01-lesson-schema.md` is the document model. `docs/02-stack.md` is the
 stack and the rejected alternatives. `docs/03-prune-list.md` records what came
