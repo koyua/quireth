@@ -205,7 +205,7 @@ pub fn claude_shell_commands(
         return Ok(HashMap::new());
     }
     let config_dir = match provider_account_id.as_deref() {
-        Some(id) if id != "default" => crate::harness::provider_account_path(&app, "claude", id)?,
+        Some(id) if id != "default" => crate::process::provider_account_path(&app, "claude", id)?,
         _ => match std::env::var_os("CLAUDE_CONFIG_DIR") {
             Some(path) => PathBuf::from(path),
             None => {
@@ -1272,7 +1272,7 @@ pub async fn git_github_status() -> Result<GitHubStatus, String> {
 }
 
 fn git_github_status_for() -> GitHubStatus {
-    let Some(program) = crate::harness::resolve_gui_binary("gh") else {
+    let Some(program) = crate::process::resolve_gui_binary("gh") else {
         return GitHubStatus {
             connected: false,
             installed: false,
@@ -1285,7 +1285,7 @@ fn git_github_status_for() -> GitHubStatus {
         .env("GH_PROMPT_DISABLED", "1")
         .env("GH_PAGER", "cat")
         .env("GIT_PAGER", "cat");
-    crate::harness::apply_gui_env(&mut cmd);
+    crate::process::apply_gui_env(&mut cmd);
     crate::hide_window_console(&mut cmd);
     let authenticated = cmd
         .output()
@@ -2820,7 +2820,7 @@ fn git_selected_context_for(root: &Path, paths: &[String]) -> Result<GitStagedCo
             .args(args)
             .env("GIT_INDEX_FILE", index.0.join("index"))
             .env("GIT_TERMINAL_PROMPT", "0")
-            .env("PATH", crate::harness::gui_search_path())
+            .env("PATH", crate::process::gui_search_path())
             .output()
             .map_err(|e| e.to_string())?;
         if !output.status.success() {
@@ -4496,7 +4496,7 @@ fn parse_github_rate_limit_backoff(json: &str) -> Result<Option<SystemTime>, Str
 }
 
 fn gh_run_raw(root: &Path, args: &[&str], allow_empty: bool) -> Result<String, String> {
-    let program = crate::harness::resolve_gui_binary("gh")
+    let program = crate::process::resolve_gui_binary("gh")
         .ok_or_else(|| "GitHub CLI (`gh`) is not installed.".to_string())?;
     let mut cmd = Command::new(&program);
     cmd.current_dir(root)
@@ -4505,7 +4505,7 @@ fn gh_run_raw(root: &Path, args: &[&str], allow_empty: bool) -> Result<String, S
         .env("GH_PROMPT_DISABLED", "1")
         .env("GH_PAGER", "cat")
         .env("GIT_PAGER", "cat");
-    crate::harness::apply_gui_env(&mut cmd);
+    crate::process::apply_gui_env(&mut cmd);
     crate::hide_window_console(&mut cmd);
     let output = cmd.output().map_err(|error| {
         if error.kind() == ErrorKind::NotFound {
@@ -4560,7 +4560,7 @@ fn git_cmd() -> Command {
     let mut cmd = Command::new("git");
     crate::background_work::configure_child(&mut cmd);
     crate::hide_window_console(&mut cmd);
-    cmd.env("PATH", crate::harness::cached_gui_search_path());
+    cmd.env("PATH", crate::process::cached_gui_search_path());
     cmd
 }
 
@@ -4578,7 +4578,7 @@ fn git_cmd_for_args_with_path(args: &[&str], gui_path: impl FnOnce() -> String) 
 }
 
 fn git_cmd_for_args(args: &[&str]) -> Command {
-    git_cmd_for_args_with_path(args, crate::harness::gui_search_path)
+    git_cmd_for_args_with_path(args, crate::process::gui_search_path)
 }
 
 pub(crate) fn git_checked(root: &Path, args: &[&str]) -> Result<(), String> {

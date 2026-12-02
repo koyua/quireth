@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { installFakeIndexedDb } from "../../practice/model/testing/fakeIdb";
+import { installFakeIndexedDb } from "../../../testing/fakeIdb";
 import type { Pedagogy } from "./types";
 
 const PEDAGOGY_KEY = "quireth.agent.pedagogy";

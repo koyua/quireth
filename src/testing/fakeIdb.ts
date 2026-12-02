@@ -104,6 +104,9 @@ class FakeObjectStore {
   get(key: unknown): FakeRequest {
     return this.run(() => this.data.rows.get(String(key)));
   }
+  delete(key: unknown): FakeRequest {
+    return this.run(() => this.data.rows.delete(String(key)));
+  }
   getAll(): FakeRequest {
     return this.run(() => [...this.data.rows.values()]);
   }

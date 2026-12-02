@@ -349,7 +349,7 @@ pub async fn fetch_claude_usage(
     app: AppHandle,
     account_id: Option<String>,
 ) -> Result<ClaudeUsageFetch, String> {
-    let config_dir = crate::harness::provider_account_dir(&app, "claude", account_id.as_deref())?;
+    let config_dir = crate::process::provider_account_dir(&app, "claude", account_id.as_deref())?;
     tauri::async_runtime::spawn_blocking(move || fetch_claude_usage_sync(config_dir))
         .await
         .map_err(|e| e.to_string())?

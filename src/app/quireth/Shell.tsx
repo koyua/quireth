@@ -4,7 +4,11 @@ import { PracticeWorkspace } from "../../features/practice/ui/PracticeWorkspace"
 import { ModelSetup } from "../../features/settings/ui/ModelSetup";
 import { restoreModelConnection } from "../../features/settings/ui/useModelConnection";
 import { questionsFromLesson } from "../../features/practice/model/fromLesson";
-import { lessonFor, subscribeLessons } from "../../features/lesson/model/library";
+import {
+  hydrateLessons,
+  lessonFor,
+  subscribeLessons,
+} from "../../features/lesson/model/library";
 import { activeCourseId } from "../../features/courses/model/active";
 import {
   askRetrieve,
@@ -41,6 +45,7 @@ export function Shell() {
   // Apply a previously chosen plan before the panel is ever opened, so a
   // returning learner is not made to reselect the same model every launch.
   useEffect(() => {
+    void hydrateLessons();
     void restoreModelConnection();
   }, []);
 

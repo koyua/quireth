@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Modal } from "../../../shared/ui/Modal";
+import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
 import {
   PROVIDER_GROUPS,
   providersInGroup,
@@ -8,44 +10,50 @@ import { ConnectionStatus } from "./ConnectionStatus";
 import { ModelPicker } from "./ModelPicker";
 import { useModelConnection, type ModelConnection } from "./useModelConnection";
 
+/** The provider's key page; opened outside the webview when the shell can. */
+async function openKeyPage(url: string) {
+  try {
+    const { openUrl } = await import("@tauri-apps/plugin-opener");
+    await openUrl(url);
+  } catch {
+    void window.open(url, "_blank", "noreferrer");
+  }
+}
+
 /**
  * The screen that lets quireth stop refusing.
  *
- * One row per provider, grouped by how the learner pays for it. A row is the
- * unit of choice: selecting it picks the provider and opens that provider's
- * model picker; choosing a model applies it immediately. Nothing here collects
- * a credential — pi owns sign-ins and keys — and nothing performs a connection
- * test, because pi answering is the only proof there can be.
+ * A provider is the unit of choice; the model list follows it. The key is per
+ * provider, not per model, so switching models never asks for it again. A key
+ * the learner pastes is sent to the provider once to check it, and kept only in
+ * the OS keychain.
  */
 export function ModelSetup({ onClose }: { onClose: () => void }) {
   const connection = useModelConnection();
-  const disabled = !connection.available;
 
   return (
     <Modal
       onClose={onClose}
       title="Model connection"
-      description="Choose the provider and model quireth asks pi for."
+      description="Choose the provider quireth asks, and bring your own key."
       size="md"
       fitViewport
     >
       <div className="px-4 pt-3 pb-4">
         <ConnectionStatus
-          available={connection.available}
-          probed={connection.probed}
-          rechecking={connection.rechecking}
           connected={connection.configured}
-          chosen={connection.choice != null}
+          keyState={connection.keyState}
+          busy={connection.keyBusy}
           provider={connection.provider}
           model={connection.model}
-          onRecheck={connection.recheck}
           onForget={connection.forget}
+          onCheck={() => void connection.checkKey()}
         />
 
         <p className="mt-2 text-[10.5px] leading-relaxed text-content/30">
-          Credentials are never entered here. pi keeps sign-ins and keys in{" "}
-          <code className="text-content/45">~/.pi/agent</code>; quireth stores
-          only the provider and model you pick below.
+          quireth has no server and no account of its own. Your documents go to
+          the provider you choose, with the key you paste below; the key itself
+          is kept in your OS keychain.
         </p>
 
         {PROVIDER_GROUPS.map((group) => (
@@ -64,7 +72,6 @@ export function ModelSetup({ onClose }: { onClose: () => void }) {
                   key={provider.id}
                   provider={provider}
                   connection={connection}
-                  disabled={disabled}
                 />
               ))}
             </ul>
@@ -72,10 +79,9 @@ export function ModelSetup({ onClose }: { onClose: () => void }) {
         ))}
 
         <p className="mt-5 border-t border-stroke/50 pt-3 text-[10.5px] leading-relaxed text-content/30">
-          This catalog mirrors the providers pi ships with.{" "}
-          <code className="text-content/45">pi --list-models</code> is the
-          source of truth; models added or retired since this build will not
-          appear here.
+          The model lists travel with this build. Providers retire ids without
+          asking, so a model that has just disappeared is a request the
+          provider will reject in its own words.
         </p>
       </div>
     </Modal>
@@ -85,24 +91,21 @@ export function ModelSetup({ onClose }: { onClose: () => void }) {
 function ProviderRow({
   provider,
   connection,
-  disabled,
 }: {
   provider: Provider;
   connection: ModelConnection;
-  disabled: boolean;
 }) {
   const selected = connection.choice?.providerId === provider.id;
   const modelId = selected ? (connection.choice?.modelId ?? null) : null;
 
   return (
     <li className="border-b border-stroke/50">
-      <label className="flex cursor-pointer items-start gap-2.5 px-1 py-2.5 transition-colors has-[:disabled]:cursor-default has-[:disabled]:opacity-45 hover:bg-content/4">
+      <label className="flex cursor-pointer items-start gap-2.5 px-1 py-2.5 transition-colors hover:bg-content/4">
         <input
           type="radio"
           name="quireth-provider"
           className="peer sr-only"
           checked={selected}
-          disabled={disabled}
           onChange={() => connection.selectProvider(provider.id)}
         />
         <span
@@ -125,21 +128,101 @@ function ProviderRow({
             </code>
           </span>
           <span className="mt-0.5 block text-[10.5px] leading-snug text-content/40">
-            {provider.plan}
+            {provider.note}
           </span>
         </span>
       </label>
 
       {selected && modelId != null ? (
-        <div className="pr-1 pb-3 pl-[26px]">
+        <div className="space-y-2 pr-1 pb-3 pl-[26px]">
           <ModelPicker
             provider={provider}
             value={modelId}
             onChange={connection.selectModel}
-            disabled={disabled}
           />
+          <KeyField provider={provider} connection={connection} />
         </div>
       ) : null}
     </li>
+  );
+}
+
+function KeyField({
+  provider,
+  connection,
+}: {
+  provider: Provider;
+  connection: ModelConnection;
+}) {
+  const [key, setKey] = useState("");
+  const stored = connection.keyState === "stored";
+
+  const save = async () => {
+    await connection.saveKey(key);
+    setKey("");
+  };
+
+  return (
+    <div className="rounded-md border border-stroke/60 px-2 py-2">
+      <div className="flex items-center gap-1.5">
+        <input
+          type="password"
+          value={key}
+          onChange={(event) => setKey(event.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={
+            stored ? "Paste a new key to replace it" : "Paste your API key"
+          }
+          aria-label={`${provider.name} API key`}
+          className="min-w-0 flex-1 rounded border border-stroke/70 bg-transparent px-2 py-1.5 text-[11px] text-content/85 placeholder:text-content/25 focus:border-content/25 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-content/30"
+        />
+        <SecondaryButton
+          onClick={() => void save()}
+          disabled={connection.keyBusy || key.trim().length === 0}
+        >
+          {connection.keyBusy ? "Saving…" : "Save key"}
+        </SecondaryButton>
+      </div>
+
+      <div className="mt-1.5 flex items-center justify-between gap-2">
+        <p className="text-[10px] leading-relaxed text-content/35">
+          {stored ? (
+            "A key is stored for this provider."
+          ) : (
+            <a
+              href={provider.consoleUrl}
+              onClick={(event) => {
+                event.preventDefault();
+                void openKeyPage(provider.consoleUrl);
+              }}
+              className="underline underline-offset-2 hover:text-content/60"
+            >
+              Get a key from {provider.name}
+            </a>
+          )}
+        </p>
+        {stored ? (
+          <button
+            type="button"
+            onClick={() => void connection.removeKey()}
+            disabled={connection.keyBusy}
+            className="shrink-0 text-[10px] text-content/35 underline underline-offset-2 hover:text-content/65 disabled:opacity-40"
+          >
+            Remove key
+          </button>
+        ) : null}
+      </div>
+
+      {connection.keyError ? (
+        <p className="mt-1.5 text-[10px] leading-relaxed text-content/55">
+          {connection.keyError}
+        </p>
+      ) : connection.keyNotice ? (
+        <p className="mt-1.5 text-[10px] leading-relaxed text-content/40">
+          {connection.keyNotice}
+        </p>
+      ) : null}
+    </div>
   );
 }

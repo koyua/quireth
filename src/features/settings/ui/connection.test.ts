@@ -82,7 +82,7 @@ describe("stored choice", () => {
     expect(loadChoice(storage)).toBeNull();
   });
 
-  it("ignores a stored pair pi could not run", () => {
+  it("ignores a stored pair this build does not know", () => {
     const storage = memoryStorage();
     storage.setItem(
       STORAGE_KEY,
@@ -99,20 +99,14 @@ describe("app layer", () => {
   });
 
   it("hands the chosen model to configureModel as provider/model", () => {
-    connectModel({ providerId: "zai", modelId: "glm-5.4" }, "/data/quireth");
+    connectModel({ providerId: "zai", modelId: "glm-5.4" });
 
-    expect(configureModel).toHaveBeenCalledWith({
-      modelId: "zai/glm-5.4",
-      workingDir: "/data/quireth",
-    });
+    expect(configureModel).toHaveBeenCalledWith({ modelId: "zai/glm-5.4" });
   });
 
   it("clears the app layer when nothing is chosen", () => {
-    connectModel(null, ".");
+    connectModel(null);
 
-    expect(configureModel).toHaveBeenCalledWith({
-      modelId: "",
-      workingDir: ".",
-    });
+    expect(configureModel).toHaveBeenCalledWith({ modelId: "" });
   });
 });

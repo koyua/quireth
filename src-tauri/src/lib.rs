@@ -1,23 +1,18 @@
 use tauri::Manager;
 
-mod account_identity;
 mod artifacts;
 mod automations;
 mod azure_devops;
 mod background_work;
 mod chat_background;
 mod checkpoint;
-mod codex_mono_store;
 mod control;
 pub mod control_cli;
 mod cursor_store;
-mod devin_config;
 mod devin_usage;
 mod external_editor;
 mod fs;
 mod gitlab;
-mod harness;
-mod harness_updates;
 mod inbox_media;
 mod jira;
 mod jsonc;
@@ -29,6 +24,7 @@ mod macos;
 mod macos_background;
 mod mcp;
 mod menu;
+mod model_keys;
 mod mono;
 #[cfg(target_os = "macos")]
 mod mono_chat;
@@ -36,16 +32,14 @@ mod mono_transcript;
 mod notes;
 mod notifications;
 mod pasteboard;
-mod pi_usage;
-mod project_logo;
-mod provider_session_transfer;
-mod pty;
 mod pdf_parse;
+mod process;
+mod project_logo;
+mod pty;
 #[cfg(target_os = "macos")]
 mod quick_composer;
 mod rate_limits;
 mod reminders;
-mod resources;
 mod search;
 mod session_store;
 mod skills;
@@ -61,9 +55,6 @@ mod window_transfer;
 mod windows;
 mod worktree_lifecycle;
 mod worktrees;
-
-// Phase 1 seam: spawn / kill harness children per MonoCode thread.
-// Adapters own the protocol; this host only supervises processes.
 
 /// Project directory for new sessions — prefer cwd, else home.
 #[tauri::command]
@@ -272,11 +263,10 @@ pub fn run() {
         .register_uri_scheme_protocol(artifacts::HTML_SCHEME, |ctx, request| {
             artifacts::serve_html(ctx.app_handle(), &request)
         })
-        .manage(harness::HarnessHost::new())
+        .manage(process::HarnessHost::new())
         .manage(pty::PtyHost::new())
         .manage(window_transfer::WindowTransferState::new())
         .setup(|app| {
-            harness::reap_orphaned_harness_processes();
             session_store::init(app.handle())?;
             control::init(app.handle())?;
             reminders::init(app.handle());
@@ -313,6 +303,10 @@ pub fn run() {
             pty::pty_kill,
             pty::pty_kill_all,
             pdf_parse::parse_pdf,
+            model_keys::model_key_set,
+            model_keys::model_key_has,
+            model_keys::model_key_get,
+            model_keys::model_key_delete,
             control::control_enable,
             control::control_disable,
             control::control_reply,
@@ -468,44 +462,12 @@ pub fn run() {
             search::cancel_project_search,
             cursor_store::cursor_tool_calls,
             cursor_store::cursor_subagent_runs,
-            harness::harness_resolve_cursor,
-            harness::harness_resolve_codex,
-            harness::harness_resolve_opencode,
-            harness::harness_resolve_configured,
-            harness::harness_runtime_binary_paths,
-            harness::harness_resolve_claude,
-            harness::claude_mcp_list,
             mcp::mcp_discover,
             mcp::mcp_add,
-            harness::claude_mcp_add,
-            harness::claude_mcp_remove,
-            harness::mcp_provider_login,
-            harness::harness_resolve_omp,
-            harness::harness_resolve_pi,
-            harness::harness_resolve_fx,
-            harness::harness_resolve_grok,
-            harness::harness_resolve_hermes,
-            harness::harness_resolve_devin,
-            harness::harness_resolve_antigravity,
-            harness::harness_free_port,
-            harness::harness_spawn,
-            codex_mono_store::codex_mono_store_prepare,
-            codex_mono_store::codex_mono_store_copy,
-            codex_mono_store::codex_mono_store_restore_agent_state,
-            provider_session_transfer::provider_session_transfer,
-            harness::harness_write,
-            harness::harness_kill,
-            harness::harness_kill_all,
-            harness::harness_http,
-            harness::harness_sse_open,
-            harness::harness_sse_close,
-            harness::harness_exec,
-            harness_updates::harness_latest_version,
-            harness_updates::harness_update_check_claim,
-            harness_updates::harness_update,
-            harness::provider_account_remove,
-            account_identity::provider_account_identity,
-            pi_usage::fetch_pi_usage,
+            process::claude_mcp_list,
+            process::claude_mcp_add,
+            process::claude_mcp_remove,
+            process::mcp_provider_login,
             rate_limits::fetch_claude_usage,
             rate_limits::fetch_opencode_go_usage,
             devin_usage::fetch_devin_usage,
@@ -627,9 +589,6 @@ pub fn run() {
             window_transfer::stage_window_transfer,
             window_transfer::take_window_transfer,
             chat_background::save_chat_background,
-            resources::resource_usage,
-            resources::resource_processes,
-            resources::resource_stop_tool,
             chat_background::remove_chat_background,
             chat_background::save_project_chat_background,
             chat_background::remove_project_chat_background,
@@ -638,7 +597,7 @@ pub fn run() {
             project_logo::forget_logo_file,
         ])
         .build(context)
-        .expect("error while building MonoCode");
+        .expect("error while building quireth");
 
     app.run(|handle, event| match event {
         #[cfg(target_os = "macos")]
@@ -675,7 +634,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             mono_chat::window_closed(handle, &label);
             if !other_window {
-                reap_harness_children(handle);
+                reap_children(handle);
             }
         }
         tauri::RunEvent::ExitRequested { api, code, .. } => {
@@ -692,16 +651,13 @@ pub fn run() {
             window::request_quit(handle);
         }
         tauri::RunEvent::Exit => {
-            reap_harness_children(handle);
+            reap_children(handle);
         }
         _ => {}
     });
 }
 
-fn reap_harness_children(handle: &tauri::AppHandle) {
-    if let Some(host) = handle.try_state::<harness::HarnessHost>() {
-        host.kill_all();
-    }
+fn reap_children(handle: &tauri::AppHandle) {
     if let Some(host) = handle.try_state::<pty::PtyHost>() {
         host.kill_all();
     }

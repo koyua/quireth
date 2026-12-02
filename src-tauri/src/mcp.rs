@@ -91,7 +91,7 @@ fn server_from_json(provider: &str, name: &str, config: &str) -> Result<(String,
 
 #[tauri::command]
 pub async fn mcp_add(
-    host: State<'_, crate::harness::HarnessHost>,
+    host: State<'_, crate::process::HarnessHost>,
     cwd: String,
     provider: String,
     scope: String,
@@ -123,7 +123,7 @@ pub async fn mcp_add(
                 if !matches!(scope.as_str(), "user" | "project") {
                     return Err("Invalid OpenCode MCP scope".into());
                 }
-                let major = crate::harness::opencode_major_version(&cwd, binary_path.as_deref())?;
+                let major = crate::process::opencode_major_version(&cwd, binary_path.as_deref())?;
                 let override_path = std::env::var_os("OPENCODE_CONFIG").map(PathBuf::from);
                 let path = opencode_config_path(
                     Path::new(&home),
@@ -133,7 +133,7 @@ pub async fn mcp_add(
                 );
                 write_opencode_server(&path, &name, server, major)
             }
-            "claude" | "codex" => crate::harness::add_mcp_via_cli(
+            "claude" | "codex" => crate::process::add_mcp_via_cli(
                 &provider,
                 &scope,
                 &cwd,

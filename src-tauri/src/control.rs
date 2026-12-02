@@ -396,6 +396,7 @@ fn create_worker_scratch() -> Result<PathBuf, String> {
     std::fs::canonicalize(path).map_err(|e| e.to_string())
 }
 
+#[allow(dead_code)]
 fn configure_worker_scratch(cmd: &mut Command, path: &Path) {
     // Native temp-file helpers and shell mktemp use the same private scope
     // that is named in the worker's assignment prompt.
@@ -456,13 +457,14 @@ pub fn window_closed(app: &AppHandle, label: &str) {
         inner.window_sessions(label)
     };
     for id in &ids {
-        let _ = crate::harness::harness_kill(app.state(), id.clone());
+        let _ = crate::process::harness_kill(app.state(), id.clone());
     }
     if let Ok(mut inner) = host.inner.lock() {
         inner.close_window(label);
     };
 }
 
+#[allow(dead_code)]
 pub fn configure_child(app: &AppHandle, session_id: &str, cmd: &mut Command) {
     cmd.env_remove("MONOCODE_CONTROL_ENDPOINT")
         .env_remove("MONOCODE_CONTROL_TOKEN")

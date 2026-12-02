@@ -9,7 +9,7 @@ import {
   saveCard,
   type PracticeDb,
 } from "./store";
-import { installFakeIndexedDb } from "./testing/fakeIdb";
+import { installFakeIndexedDb } from "../../../testing/fakeIdb";
 import type { GradeResult } from "./types";
 
 function grade(questionId: string, score: number): GradeResult {

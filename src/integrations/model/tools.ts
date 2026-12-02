@@ -17,6 +17,22 @@ export type ToolName =
   | "read_page"
   | "read_section";
 
+const TOOL_NAMES: readonly ToolName[] = [
+  "list_documents",
+  "search_course",
+  "read_page",
+  "read_section",
+];
+
+/**
+ * A model can ask for any string. The loop uses this to answer an invented
+ * name with an error result the model can read, rather than crashing a switch
+ * that was written to be exhaustive over the four tools that exist.
+ */
+export function isToolName(value: string): value is ToolName {
+  return (TOOL_NAMES as readonly string[]).includes(value);
+}
+
 export type ToolSpec = {
   name: ToolName;
   description: string;
@@ -31,7 +47,8 @@ export type ToolCall = {
 
 export type ToolResult = {
   id: string;
-  name: ToolName;
+  /** Kept as a string: an unknown tool still owes the model an error result. */
+  name: string;
   /** Markdown-ish plain text. Every block carries its doc and page. */
   content: string;
   isError?: boolean;
@@ -200,11 +217,24 @@ export async function runTool(
       if (inSection.length === 0) {
         return fail(`No section "${sectionPath}" in ${docId}.`);
       }
+      // Each chunk keeps its own page, so a quote from a long section can
+      // still be cited to the page it is on rather than to the section.
+      const from = Math.min(...inSection.map((chunk) => chunk.pageFrom));
+      const to = Math.max(...inSection.map((chunk) => chunk.pageTo));
+      const body = inSection
+        .map((chunk) => {
+          const pages =
+            chunk.pageFrom === chunk.pageTo
+              ? `p. ${chunk.pageFrom}`
+              : `pp. ${chunk.pageFrom}-${chunk.pageTo}`;
+          return `[${pages}]\n${chunk.text}`;
+        })
+        .join("\n\n");
       return {
         id: call.id,
         name: call.name,
         content: clip(
-          `## ${docId} › ${sectionPath}\n\n${inSection.map((c) => c.text).join("\n\n")}`,
+          `## ${docId} › ${sectionPath} (${from === to ? `p. ${from}` : `pp. ${from}-${to}`})\n\n${body}`,
           Math.min(budget, HARD_CAP),
         ),
       };

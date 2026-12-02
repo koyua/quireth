@@ -2,7 +2,9 @@
 use std::time::Instant;
 
 fn main() {
-    let path = std::env::args().nth(1).expect("usage: quick_parse <file.pdf>");
+    let path = std::env::args()
+        .nth(1)
+        .expect("usage: quick_parse <file.pdf>");
     let started = Instant::now();
     let items = pdf_inspector::extract_text_with_positions(&path).expect("parse failed");
     let elapsed = started.elapsed();
@@ -15,7 +17,10 @@ fn main() {
     println!("pages:      {}", pages);
     println!("elapsed:    {:?}", elapsed);
     println!("median size:{:.1}", sizes[sizes.len() / 2]);
-    println!("bold items: {}", items.iter().filter(|item| item.is_bold).count());
+    println!(
+        "bold items: {}",
+        items.iter().filter(|item| item.is_bold).count()
+    );
     for item in items.iter().take(6) {
         println!(
             "  p{} {:.0}x{:.0} size {:.1} bold={}  {:?}",

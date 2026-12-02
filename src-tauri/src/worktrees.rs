@@ -39,7 +39,7 @@ fn git(root: &Path, args: &[&str]) -> Result<String, String> {
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_OPTIONAL_LOCKS", "0")
         // `status` runs git-lfs on LFS files; see `fs::git_cmd`.
-        .env("PATH", crate::harness::cached_gui_search_path())
+        .env("PATH", crate::process::cached_gui_search_path())
         .output()
         .map_err(|e| e.to_string())?;
     if !output.status.success() {
@@ -705,7 +705,7 @@ pub fn git_worktree_remove(
     keep_sessions: Option<bool>,
     store: State<'_, SessionStore>,
     terminals: State<'_, crate::pty::PtyHost>,
-    agents: State<'_, crate::harness::HarnessHost>,
+    agents: State<'_, crate::process::HarnessHost>,
 ) -> Result<WorktreeRemoval, String> {
     let path = expand_home(&path);
     let _reservation = crate::worktree_lifecycle::reserve_removal(&path)?;
@@ -728,7 +728,7 @@ pub fn git_orchestration_worktree_remove(
     path: String,
     store: State<'_, SessionStore>,
     terminals: State<'_, crate::pty::PtyHost>,
-    agents: State<'_, crate::harness::HarnessHost>,
+    agents: State<'_, crate::process::HarnessHost>,
 ) -> Result<WorktreeRemoval, String> {
     let root = expand_home(&cwd);
     let path = expand_home(&path);

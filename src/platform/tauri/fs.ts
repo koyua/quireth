@@ -2,8 +2,6 @@ import { invoke as invokeLocal } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { joinPath, slash } from "../../shared/lib/paths";
 import { REMOTE_PATH_PREFIX } from "../../shared/lib/remotePaths";
-import type { InterjectionMeta } from "../../features/sessions/model/session";
-
 export { REMOTE_PATH_PREFIX } from "../../shared/lib/remotePaths";
 
 type RemoteCommandRunner = (
@@ -42,6 +40,14 @@ export function invokeWorkspace<T>(command: string, args?: Record<string, unknow
 }
 
 const invoke = invokeWorkspace;
+
+/** Severity of a mid-turn note an advisor harness asked to surface. */
+type InterjectionSeverity = "nit" | "concern" | "blocker";
+
+type InterjectionMeta = {
+  customType: string;
+  severity?: InterjectionSeverity;
+};
 
 export type OmpInterjectionAnchor = InterjectionMeta & {
   id: string;

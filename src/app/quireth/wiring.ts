@@ -10,7 +10,7 @@ import { composeTurn } from "../../features/agent/model/compose";
 import { lessonPrompt } from "../../features/lesson/model/prompt";
 import { parseLesson } from "../../features/lesson/model/parse";
 import { setLesson } from "../../features/lesson/model/library";
-import { runTurn } from "../../integrations/harness/quireth/runTurn";
+import { runTurn } from "../../integrations/model/runTurn";
 import type { RankedChunk } from "../../features/index/model/rank";
 import type {
   GradeResult,
@@ -37,7 +37,6 @@ export type GradeAnswer = (input: {
  */
 
 let modelId = "";
-let workingDir = ".";
 
 const listeners = new Set<() => void>();
 
@@ -49,9 +48,8 @@ export function subscribeModel(listener: () => void): () => void {
   };
 }
 
-export function configureModel(next: { modelId: string; workingDir: string }): void {
+export function configureModel(next: { modelId: string }): void {
   modelId = next.modelId;
-  workingDir = next.workingDir;
   for (const listener of listeners) listener();
 }
 
@@ -60,7 +58,7 @@ export function modelConfigured(): boolean {
 }
 
 function requireModel(): string {
-  if (!modelId) throw new Error("No model connected. Connect a plan in settings first.");
+  if (!modelId) throw new Error("No model connected. Choose a provider and add a key in settings first.");
   return modelId;
 }
 
@@ -120,7 +118,7 @@ export async function* askTurn(question: string): AsyncIterable<string> {
     system,
     user,
     model,
-    cwd: workingDir,
+    courseId: courseId ?? undefined,
     onDelta: (text) => {
       queue.push(text);
       nudge();
@@ -188,19 +186,22 @@ export const generateLesson: GenerateLesson = async ({ course, docs }) => {
   });
 
   let reply = "";
-  await runTurn({
+  let failure: Error | undefined;
+  const turn = await runTurn({
     system,
     user,
     model,
-    cwd: workingDir,
+    courseId: course.id,
     onDelta: (text) => {
       reply += text;
     },
     onDone: () => undefined,
     onError: (message) => {
-      throw new Error(message);
+      failure = new Error(message);
     },
   });
+  await turn.done;
+  if (failure) throw failure;
 
   const lesson = parseLesson(jsonFrom(reply));
   // Practice is a sibling of the workspace, so the lesson goes where both can
@@ -240,19 +241,21 @@ export const gradeAnswer: GradeAnswer = async ({
   });
 
   let reply = "";
-  await runTurn({
+  let failure: Error | undefined;
+  const turn = await runTurn({
     system,
     user,
     model,
-    cwd: workingDir,
     onDelta: (text) => {
       reply += text;
     },
     onDone: () => undefined,
     onError: (message) => {
-      throw new Error(message);
+      failure = new Error(message);
     },
   });
+  await turn.done;
+  if (failure) throw failure;
 
   return parseGrade(reply, question, "strict");
 };

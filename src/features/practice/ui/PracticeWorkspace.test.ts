@@ -10,7 +10,7 @@ import {
   it,
 } from "vitest";
 import { getAttempts, getCards, open, type PracticeDb } from "../model/store";
-import { installFakeIndexedDb } from "../model/testing/fakeIdb";
+import { installFakeIndexedDb } from "../../../testing/fakeIdb";
 import type { GradeResult, Question } from "../model/types";
 import { PracticeWorkspace } from "./PracticeWorkspace";
 import type { GradeAnswer } from "./usePractice";

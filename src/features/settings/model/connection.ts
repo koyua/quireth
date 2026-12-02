@@ -1,34 +1,32 @@
 import { configureModel } from "../../../app/quireth/wiring";
+import {
+  PROVIDER_GROUPS,
+  PROVIDERS,
+  findProvider,
+  modelsForProvider,
+  modelIdFor,
+  providersInGroup,
+  type Provider,
+  type ProviderGroup,
+  type ProviderModel,
+} from "../../../integrations/model/catalog";
 
 /**
- * pi's provider surface, mirrored for the connection screen.
+ * The learner's provider and model choice, and where it is remembered.
  *
- * A small, curated subset of the catalog `pi --list-models` reports, kept
- * beside the UI so a fresh install can offer something concrete. It is not a
- * second source of truth: when pi ships new providers or retires model ids,
- * that command wins, and an id listed here that pi no longer knows is
- * rejected by pi rather than by quireth.
+ * This module is the settings screen's model of the catalog. The catalog
+ * itself lives with the adapters, because a provider row is what the request
+ * layer needs; this file adds only the parts a screen needs — a choice, a
+ * storage key, and the hand-off to the app layer.
  *
- * Credentials never pass through this file. Sign-in tokens and API keys live
- * in pi's own config (`~/.pi/agent/auth.json`); quireth only remembers which
- * provider and model to ask for.
+ * A key is not part of the choice. Keys are per provider and live in the OS
+ * keychain (`integrations/model/keys.ts`), so switching models within a
+ * provider does not ask for the key again.
  */
 
-export type ProviderGroup = "sign-in" | "plan-key" | "api-key";
-
-export type ModelOption = {
-  id: string;
-  name: string;
-};
-
-export type Provider = {
-  id: string;
-  name: string;
-  /** What the learner needs on the provider's side before pi can use it. */
-  plan: string;
-  group: ProviderGroup;
-  models: readonly ModelOption[];
-};
+export type ModelOption = ProviderModel;
+export type { Provider, ProviderGroup };
+export { PROVIDER_GROUPS, PROVIDERS, findProvider, modelsForProvider, providersInGroup };
 
 export type ModelChoice = {
   providerId: string;
@@ -37,107 +35,6 @@ export type ModelChoice = {
 
 /** Where the chosen provider and model are remembered. */
 export const STORAGE_KEY = "quireth.model";
-
-export const PROVIDER_GROUPS: readonly {
-  id: ProviderGroup;
-  label: string;
-  note: string;
-}[] = [
-  { id: "sign-in", label: "Sign-in plans", note: "Signed in through pi. quireth never sees the account." },
-  { id: "plan-key", label: "Plan API keys", note: "A key from the plan, entered in pi." },
-  { id: "api-key", label: "API keys", note: "Pay-per-use keys, read by pi from the environment." },
-];
-
-type Row = readonly [
-  id: string,
-  name: string,
-  plan: string,
-  group: ProviderGroup,
-  models: readonly (readonly [id: string, name: string])[],
-];
-
-// id · label · what it needs · group · representative models (id · label).
-// The tuples keep this table scannable; PROVIDERS is the shaped form below.
-const ROWS: readonly Row[] = [
-  ["openai", "OpenAI", "ChatGPT Go / Plus / Pro / Business", "sign-in", [
-    ["gpt-5.4", "GPT-5.4"], ["gpt-5.4-mini", "GPT-5.4 mini"], ["gpt-5.4-pro", "GPT-5.4 Pro"],
-  ]],
-  ["openai-codex", "OpenAI Codex", "ChatGPT Plus or Pro", "sign-in", [
-    ["gpt-5.6-sol", "GPT-5.6 Sol"], ["gpt-5.6-terra", "GPT-5.6 Terra"], ["gpt-6-sol", "GPT-6 Sol"],
-  ]],
-  ["github-copilot", "GitHub Copilot", "GitHub Copilot subscription", "sign-in", [
-    ["claude-sonnet-5", "Claude Sonnet 5"], ["gpt-5.6-sol", "GPT-5.6 Sol"], ["gemini-3.8-flash", "Gemini 3.8 Flash"],
-  ]],
-  ["xai", "xAI", "SuperGrok or X Premium", "sign-in", [
-    ["grok-4.6", "Grok 4.6"], ["grok-4.7", "Grok 4.7"],
-  ]],
-  ["meta", "Meta", "Meta Muse", "sign-in", [
-    ["muse-spark-1.3", "Muse Spark 1.3"], ["muse-wonder-1.0", "Muse Wonder"],
-  ]],
-  ["kimi-coding", "Kimi Code", "Kimi Code subscription", "sign-in", [
-    ["k3.1-pro", "Kimi K3.1 Pro"], ["kimi-for-coding", "Kimi For Coding"],
-  ]],
-  ["opencode-go", "OpenCode Go", "OpenCode Go plan key", "plan-key", [
-    ["deepseek-v4-pro", "DeepSeek V4 Pro"], ["glm-5.3", "GLM-5.3"], ["kimi-k3.1-pro", "Kimi K3.1 Pro"],
-  ]],
-  ["zai", "Z.AI", "Z.AI GLM Coding Plan key", "plan-key", [
-    ["glm-5.4", "GLM-5.4"], ["glm-5.3", "GLM-5.3"], ["glm-5.3-flash", "GLM-5.3 Flash"],
-  ]],
-  ["zai-coding-cn", "Z.AI (China)", "Z.AI GLM Coding Plan key", "plan-key", [
-    ["glm-5.4", "GLM-5.4"], ["glm-5.3", "GLM-5.3"],
-  ]],
-  ["qwen-token-plan", "Qwen", "Qwen Token Plan key", "plan-key", [
-    ["qwen3.8-max", "Qwen3.8 Max"], ["qwen3.8-flash", "Qwen3.8 Flash"], ["qwen4-max", "Qwen4 Max"],
-  ]],
-  ["xiaomi-token-plan-ams", "Xiaomi", "MiMo Token Plan key (AMS)", "plan-key", [
-    ["mimo-v2.6-pro", "MiMo-V2.6-Pro"], ["mimo-v2.6-flash", "MiMo-V2.6-Flash"],
-  ]],
-  ["anthropic", "Anthropic", "API key · ANTHROPIC_API_KEY", "api-key", [
-    ["claude-sonnet-5", "Claude Sonnet 5"], ["claude-opus-5", "Claude Opus 5"], ["claude-haiku-5-5", "Claude Haiku 5.5"],
-  ]],
-  ["google", "Google Gemini", "API key · GEMINI_API_KEY", "api-key", [
-    ["gemini-3.8-flash", "Gemini 3.8 Flash"], ["gemini-3.1-pro-preview", "Gemini 3.1 Pro Preview"], ["gemini-2.5-pro", "Gemini 2.5 Pro"],
-  ]],
-  ["openrouter", "OpenRouter", "API key · OPENROUTER_API_KEY", "api-key", [
-    ["~anthropic/claude-sonnet-latest", "Claude Sonnet (latest)"], ["~openai/gpt-sol-latest", "GPT Sol (latest)"], ["~google/gemini-pro-latest", "Gemini Pro (latest)"],
-  ]],
-  ["groq", "Groq", "API key · GROQ_API_KEY", "api-key", [
-    ["openai/gpt-oss-120b", "GPT-OSS 120B"], ["openai/gpt-oss-20b", "GPT-OSS 20B"], ["qwen/qwen3.8-27b", "Qwen3.8 27B"],
-  ]],
-  ["cerebras", "Cerebras", "API key · CEREBRAS_API_KEY", "api-key", [
-    ["gpt-oss-120b", "GPT-OSS 120B"], ["qwen-3.8-27b", "Qwen3.8 27B"],
-  ]],
-  ["deepseek", "DeepSeek", "API key · DEEPSEEK_API_KEY", "api-key", [
-    ["deepseek-v4-pro", "DeepSeek V4 Pro"], ["deepseek-flash", "DeepSeek Flash"],
-  ]],
-];
-
-export const PROVIDERS: readonly Provider[] = ROWS.map(
-  ([id, name, plan, group, models]) => ({
-    id,
-    name,
-    plan,
-    group,
-    models: models.map(([modelId, modelName]) => ({
-      id: modelId,
-      name: modelName,
-    })),
-  }),
-);
-
-const EMPTY_MODELS: readonly ModelOption[] = [];
-
-export function providersInGroup(group: ProviderGroup): Provider[] {
-  return PROVIDERS.filter((provider) => provider.group === group);
-}
-
-export function findProvider(id: string): Provider | undefined {
-  return PROVIDERS.find((provider) => provider.id === id);
-}
-
-export function modelsForProvider(id: string): readonly ModelOption[] {
-  return findProvider(id)?.models ?? EMPTY_MODELS;
-}
 
 /**
  * A provider is the unit of choice: picking one lands on its first model, and
@@ -165,9 +62,9 @@ export function chooseModel(
   return known ? { providerId: current.providerId, modelId } : current;
 }
 
-/** The id pi's `--model` flag takes: `provider/model`. */
-export function piModelId(choice: ModelChoice): string {
-  return `${choice.providerId}/${choice.modelId}`;
+/** The id the app layer and the adapter factory split: `provider/model`. */
+export function choiceModelId(choice: ModelChoice): string {
+  return modelIdFor(choice.providerId, choice.modelId);
 }
 
 type ReadableStorage = Pick<Storage, "getItem">;
@@ -226,24 +123,21 @@ export function clearChoice(
   }
 }
 
-export type ConfigureModel = (next: { modelId: string; workingDir: string }) => void;
+export type ConfigureModel = (next: { modelId: string }) => void;
 
 /**
  * Writes the choice into the app layer. An empty model id is the honest value
- * when nothing is chosen or pi is unavailable, and puts quireth back into
+ * when nothing is chosen or no key is stored, and puts quireth back into
  * refusing rather than letting a turn start against a model it cannot run.
  */
-export function applyChoice(choice: ModelChoice | null, workingDir: string, configure: ConfigureModel): void {
-  configure({
-    modelId: choice ? piModelId(choice) : "",
-    workingDir,
-  });
+export function applyChoice(
+  choice: ModelChoice | null,
+  configure: ConfigureModel,
+): void {
+  configure({ modelId: choice ? choiceModelId(choice) : "" });
 }
 
-/** The one call the hook makes; after it quireth stops refusing. */
-export function connectModel(
-  choice: ModelChoice | null,
-  workingDir: string,
-): void {
-  applyChoice(choice, workingDir, configureModel);
+/** The one call the screens make; after it quireth stops refusing. */
+export function connectModel(choice: ModelChoice | null): void {
+  applyChoice(choice, configureModel);
 }

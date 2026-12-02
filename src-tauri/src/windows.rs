@@ -78,9 +78,7 @@ pub(crate) fn spawn_pty(
     // than requiring a fork we do not have. If a terminal ever comes back,
     // re-add the extension or assign the child to the job after spawn.
     let _ = &job;
-    slave
-        .spawn_command(command)
-        .map_err(|err| err.to_string())
+    slave.spawn_command(command).map_err(|err| err.to_string())
 }
 
 pub(crate) fn spawn_managed(

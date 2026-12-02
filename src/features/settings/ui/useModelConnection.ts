@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   chooseModel,
   chooseProvider,
@@ -20,49 +14,28 @@ import {
 } from "../model/connection";
 import { modelConfigured, subscribeModel } from "../../../app/quireth/wiring";
 import {
-  getHarnessAvailabilitySnapshot,
-  hasProbedHarnessAvailability,
-  isHarnessAvailable,
-  probeHarnessAvailability,
-  subscribeHarnessAvailability,
-} from "../../../integrations/harness/core/availability";
+  deleteModelKey,
+  getModelKey,
+  hasModelKey,
+  setModelKey,
+} from "../../../integrations/model/keys";
+import { verifyKey } from "../../../integrations/model/verify";
 
 /**
- * Where pi runs from: the app-data directory Tauri owns, so quireth never
- * writes into the learner's documents. Outside the desktop shell there is no
- * app-data dir, and pi's own working directory default is the honest fallback.
- */
-export async function resolveWorkingDir(): Promise<string> {
-  try {
-    const { appDataDir } = await import("@tauri-apps/api/path");
-    const dir = await appDataDir();
-    return dir.length > 0 ? dir : ".";
-  } catch {
-    return ".";
-  }
-}
-
-const PI = "pi" as const;
-const EMPTY_MODELS: readonly ModelOption[] = [];
-
-/**
- * Applies the stored choice without mounting any screen, for app start.
+ * The settings screen's view of whether quireth can reach a model.
  *
- * Safe to call before the panel exists and safe to call twice: the probe
- * deduplicates and `connectModel` is idempotent. A missing pi is applied as
- * "no model" so quireth keeps refusing instead of starting a turn that cannot
- * run.
+ * Two facts decide it: a provider and model are chosen, and a key is stored
+ * for that provider. The key is looked up rather than kept in this hook —
+ * the keychain is the source of truth, and a screen that mirrored it would
+ * keep claiming a connection after the key was removed elsewhere.
+ *
+ * A stored key is not a proven key. Saving one asks the provider's model list
+ * whether it is accepted and says so; a provider that is unreachable at that
+ * moment still keeps the key, because a network fault at the wrong instant
+ * should not throw away what the learner typed.
  */
-export async function restoreModelConnection(): Promise<void> {
-  const choice = loadChoice();
-  const workingDir = await resolveWorkingDir();
-  try {
-    await probeHarnessAvailability();
-  } catch {
-    // A failed probe reads as "not available"; nothing else to do.
-  }
-  connectModel(isHarnessAvailable(PI) ? choice : null, workingDir);
-}
+
+export type KeyState = "checking" | "stored" | "missing";
 
 export type ModelConnection = {
   choice: ModelChoice | null;
@@ -71,87 +44,90 @@ export type ModelConnection = {
   models: readonly ModelOption[];
   /** What the app layer currently believes, not what this screen intends. */
   configured: boolean;
-  available: boolean;
-  probed: boolean;
-  rechecking: boolean;
-  /** Resolved before anything is applied; `null` while it is being read. */
-  workingDir: string | null;
+  keyState: KeyState;
+  keyBusy: boolean;
+  keyError: string | null;
+  keyNotice: string | null;
   selectProvider: (providerId: string) => void;
   selectModel: (modelId: string) => void;
+  saveKey: (key: string) => Promise<void>;
+  removeKey: () => Promise<void>;
+  checkKey: () => Promise<void>;
   forget: () => void;
-  recheck: () => void;
 };
 
+const EMPTY_MODELS: readonly ModelOption[] = [];
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 /**
- * Binds the screen to reality in three directions: pi must exist on this
- * machine, a choice may already be stored on disk, and the app layer has its
- * own idea of whether a model is configured. All three are read from their
- * stores rather than mirrored into state, so the panel cannot claim a
- * connection the app does not have.
+ * Applies the stored choice without mounting any screen, for app start.
  *
- * pi is installed separately from quireth, so availability is probed once on
- * mount (unless something else already probed recently) and can be re-probed
- * after the learner installs it.
+ * A choice with no key is applied as "no model", so quireth keeps refusing
+ * instead of starting a turn it cannot authenticate. Safe to call twice.
  */
+export async function restoreModelConnection(): Promise<void> {
+  const choice = loadChoice();
+  if (!choice) {
+    connectModel(null);
+    return;
+  }
+  const stored = await hasModelKey(choice.providerId);
+  connectModel(stored ? choice : null);
+}
+
 export function useModelConnection(): ModelConnection {
   const [choice, setChoice] = useState<ModelChoice | null>(() => loadChoice());
-  const [workingDir, setWorkingDir] = useState<string | null>(null);
-  const [probed, setProbed] = useState(hasProbedHarnessAvailability);
-  const [rechecking, setRechecking] = useState(false);
-
-  // Subscribing is the point: any probe result re-renders this screen. The
-  // snapshot is a version counter, so it is not read directly.
-  useSyncExternalStore(
-    subscribeHarnessAvailability,
-    getHarnessAvailabilitySnapshot,
+  const [keyState, setKeyState] = useState<KeyState>(() =>
+    loadChoice() ? "checking" : "missing",
   );
+  const [keyBusy, setKeyBusy] = useState(false);
+  const [keyError, setKeyError] = useState<string | null>(null);
+  const [keyNotice, setKeyNotice] = useState<string | null>(null);
+
   const configured = useSyncExternalStore(subscribeModel, modelConfigured);
-  const available = isHarnessAvailable(PI);
 
-  useEffect(() => {
-    let live = true;
-    void resolveWorkingDir().then((dir) => {
-      if (live) setWorkingDir(dir);
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
+  const providerId = choice?.providerId ?? null;
 
+  // One lookup per provider, not per model: the key is per provider.
   useEffect(() => {
-    if (probed) return;
+    if (!providerId) {
+      setKeyState("missing");
+      return;
+    }
     let live = true;
-    void probeHarnessAvailability()
-      .catch(() => undefined)
-      .then(() => {
-        if (live) setProbed(true);
+    setKeyState("checking");
+    setKeyError(null);
+    setKeyNotice(null);
+    void hasModelKey(providerId)
+      .then((stored) => {
+        if (live) setKeyState(stored ? "stored" : "missing");
+      })
+      .catch((error: unknown) => {
+        if (!live) return;
+        setKeyState("missing");
+        setKeyError(messageOf(error));
       });
     return () => {
       live = false;
     };
-  }, [probed]);
+  }, [providerId]);
 
-  // Applying is the only effect with side effects outside React: it either
-  // hands the chosen model to the app instance, or hands it "" when pi is
-  // missing so quireth keeps refusing instead of starting a turn that cannot
-  // run. `modelConfigured()` is read directly to avoid re-running on its own
-  // notification.
+  // Applying is the only effect with side effects outside React. While the key
+  // is being checked, the app layer is cleared rather than left pointing at
+  // the previous provider — a turn must never run with a half-changed choice.
   useEffect(() => {
-    if (workingDir == null) return;
-    const next = choice && available ? choice : null;
-    if (next) {
-      connectModel(next, workingDir);
-    } else if (modelConfigured()) {
-      connectModel(null, workingDir);
-    }
-  }, [choice, available, workingDir]);
+    connectModel(choice && keyState === "stored" ? choice : null);
+  }, [choice, keyState]);
 
-  const selectProvider = useCallback((providerId: string) => {
-    setChoice((current) => chooseProvider(current, providerId));
+  const selectProvider = useCallback((nextProviderId: string) => {
+    setChoice((current) => chooseProvider(current, nextProviderId));
   }, []);
 
-  const selectModel = useCallback((modelId: string) => {
-    setChoice((current) => chooseModel(current, modelId));
+  const selectModel = useCallback((nextModelId: string) => {
+    setChoice((current) => chooseModel(current, nextModelId));
   }, []);
 
   // Persistence is an effect, not part of the updater: StrictMode invokes
@@ -160,19 +136,85 @@ export function useModelConnection(): ModelConnection {
     if (choice) saveChoice(choice);
   }, [choice]);
 
+  const saveKey = useCallback(
+    async (key: string) => {
+      if (!choice) return;
+      const target = choice.providerId;
+      setKeyBusy(true);
+      setKeyError(null);
+      setKeyNotice(null);
+      try {
+        await setModelKey(target, key);
+        setKeyState("stored");
+        setKeyNotice("Key saved. Checking it with the provider…");
+
+        const provider = findProvider(target);
+        if (!provider) return;
+        const check = await verifyKey(provider, key.trim());
+        if (target !== choice.providerId) return;
+        if (check.ok) {
+          setKeyNotice("Key saved and accepted.");
+        } else {
+          setKeyError(check.message);
+          setKeyNotice("Key saved, but not verified.");
+        }
+      } catch (error) {
+        setKeyError(messageOf(error));
+      } finally {
+        setKeyBusy(false);
+      }
+    },
+    [choice],
+  );
+
+  const removeKey = useCallback(async () => {
+    if (!choice) return;
+    const target = choice.providerId;
+    setKeyBusy(true);
+    setKeyError(null);
+    setKeyNotice(null);
+    try {
+      await deleteModelKey(target);
+      if (target === choice.providerId) {
+        setKeyState("missing");
+        setKeyNotice("Key removed.");
+      }
+    } catch (error) {
+      setKeyError(messageOf(error));
+    } finally {
+      setKeyBusy(false);
+    }
+  }, [choice]);
+
+  const checkKey = useCallback(async () => {
+    if (!choice) return;
+    const target = choice.providerId;
+    const provider = findProvider(target);
+    if (!provider) return;
+    setKeyBusy(true);
+    setKeyError(null);
+    setKeyNotice(null);
+    try {
+      const key = await getModelKey(target);
+      if (!key) {
+        setKeyState("missing");
+        setKeyError(`No key is stored for ${provider.name}.`);
+        return;
+      }
+      const check = await verifyKey(provider, key);
+      if (target !== choice.providerId) return;
+      if (check.ok) setKeyNotice(`${provider.name} accepted the key.`);
+      else setKeyError(check.message);
+    } catch (error) {
+      setKeyError(messageOf(error));
+    } finally {
+      setKeyBusy(false);
+    }
+  }, [choice]);
+
   const forget = useCallback(() => {
     clearChoice();
     setChoice(null);
-  }, []);
-
-  const recheck = useCallback(() => {
-    setRechecking(true);
-    void probeHarnessAvailability({ force: true })
-      .catch(() => undefined)
-      .then(() => {
-        setProbed(true);
-        setRechecking(false);
-      });
   }, []);
 
   const provider = useMemo(
@@ -194,13 +236,15 @@ export function useModelConnection(): ModelConnection {
     model,
     models,
     configured,
-    available,
-    probed,
-    rechecking,
-    workingDir,
+    keyState,
+    keyBusy,
+    keyError,
+    keyNotice,
     selectProvider,
     selectModel,
+    saveKey,
+    removeKey,
+    checkKey,
     forget,
-    recheck,
   };
 }
