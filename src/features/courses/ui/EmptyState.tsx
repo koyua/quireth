@@ -1,4 +1,5 @@
 import { Check, FilePlus, Minus } from "../../../shared/ui/icons";
+import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
 
 const DOES = [
   "Reads PDFs already on this machine",
@@ -77,15 +78,12 @@ export function EmptyState({
         </section>
       </div>
 
-      <button
-        type="button"
-        onClick={onAddFirstPdf}
-        disabled={busy}
-        className="mt-8 inline-flex items-center gap-1.5 rounded-md bg-content px-3 py-1.5 text-[12px] font-medium text-background-base transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content/40 disabled:cursor-default disabled:opacity-35"
-      >
-        <FilePlus className="size-3.5" />
-        {busy ? "Reading…" : actionLabel}
-      </button>
+      <div className="mt-8">
+        <SecondaryButton onClick={onAddFirstPdf} disabled={busy}>
+          <FilePlus className="size-3.5" />
+          {busy ? "Reading…" : actionLabel}
+        </SecondaryButton>
+      </div>
       <p className="mt-3 text-[10.5px] text-content/30">
         PDFs stay where they are. quireth only reads them.
       </p>

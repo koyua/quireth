@@ -1,8 +1,10 @@
 import { FilePlus, Sparkles } from "../../../shared/ui/icons";
+import { PaneHeader } from "../../../shared/ui/PaneHeader";
+import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
+import { Shimmer } from "../../../shared/ui/Shimmer";
 import type { DocMeta } from "../model/types";
 import { DocumentList } from "./DocumentList";
 import { EmptyState } from "./EmptyState";
-import { BUTTON_PRIMARY, BUTTON_QUIET } from "./styles";
 
 /**
  * The document shelf: the loading line, the honest empty state, or the list.
@@ -38,7 +40,9 @@ export function MaterialPane({
     return (
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-[68ch] px-6 py-10">
-          <p className="text-[12px] text-content/30">Reading documents…</p>
+          <Shimmer as="p" className="text-[12px] text-content/30" duration={1.6}>
+            Reading documents…
+          </Shimmer>
         </div>
       </div>
     );
@@ -62,22 +66,14 @@ export function MaterialPane({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-none">
       <div className="mx-auto w-full max-w-[68ch] px-6 pb-16">
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[10.5px] font-medium tracking-[0.1em] text-content/35 uppercase">
-            Documents
-          </h2>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onAddPdf}
-              disabled={working}
-              className={BUTTON_QUIET}
-            >
+        <PaneHeader className="mt-7">
+          <h2 className="min-w-0 truncate">Documents</h2>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <SecondaryButton onClick={onAddPdf} disabled={working}>
               <FilePlus className="size-3.5" />
               {adding ? "Choosing…" : "Add PDF"}
-            </button>
-            <button
-              type="button"
+            </SecondaryButton>
+            <SecondaryButton
               onClick={onGenerate}
               disabled={!canGenerate || generating || working}
               title={
@@ -85,13 +81,12 @@ export function MaterialPane({
                   ? "Generate a lesson from these documents"
                   : "Lesson generation needs a connected model"
               }
-              className={BUTTON_PRIMARY}
             >
               <Sparkles className="size-3.5" />
               {generating ? "Generating…" : "Generate lesson"}
-            </button>
+            </SecondaryButton>
           </div>
-        </div>
+        </PaneHeader>
         <div className="mt-2">
           <DocumentList
             docs={docs}

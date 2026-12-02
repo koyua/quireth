@@ -1,3 +1,4 @@
+import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
 import { progressLabel } from "./format";
 import type { IngestProgress, IngestResult, IngestStatus } from "./useIngest";
 
@@ -30,13 +31,7 @@ export function IngestNotice({
       {error ? (
         <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-stroke/50 pt-3">
           <p className="text-[12px] leading-relaxed text-content/50">{error}</p>
-          <button
-            type="button"
-            onClick={onDismiss}
-            className="shrink-0 text-[10.5px] text-content/35 transition-colors hover:text-content/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content/40"
-          >
-            Dismiss
-          </button>
+          <SecondaryButton onClick={onDismiss}>Dismiss</SecondaryButton>
         </div>
       ) : null}
 

@@ -1,0 +1,187 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  chooseModel,
+  chooseProvider,
+  clearChoice,
+  connectModel,
+  findProvider,
+  loadChoice,
+  modelsForProvider,
+  saveChoice,
+  type ModelChoice,
+  type ModelOption,
+  type Provider,
+} from "../model/connection";
+import { modelConfigured, subscribeModel } from "../../../app/quireth/wiring";
+import {
+  getHarnessAvailabilitySnapshot,
+  hasProbedHarnessAvailability,
+  isHarnessAvailable,
+  probeHarnessAvailability,
+  subscribeHarnessAvailability,
+} from "../../../integrations/harness/core/availability";
+
+/**
+ * Where pi runs from: the app-data directory Tauri owns, so quireth never
+ * writes into the learner's documents. Outside the desktop shell there is no
+ * app-data dir, and pi's own working directory default is the honest fallback.
+ */
+export async function resolveWorkingDir(): Promise<string> {
+  try {
+    const { appDataDir } = await import("@tauri-apps/api/path");
+    const dir = await appDataDir();
+    return dir.length > 0 ? dir : ".";
+  } catch {
+    return ".";
+  }
+}
+
+const PI = "pi" as const;
+const EMPTY_MODELS: readonly ModelOption[] = [];
+
+export type ModelConnection = {
+  choice: ModelChoice | null;
+  provider: Provider | undefined;
+  model: ModelOption | undefined;
+  models: readonly ModelOption[];
+  /** What the app layer currently believes, not what this screen intends. */
+  configured: boolean;
+  available: boolean;
+  probed: boolean;
+  rechecking: boolean;
+  /** Resolved before anything is applied; `null` while it is being read. */
+  workingDir: string | null;
+  selectProvider: (providerId: string) => void;
+  selectModel: (modelId: string) => void;
+  forget: () => void;
+  recheck: () => void;
+};
+
+/**
+ * Binds the screen to reality in three directions: pi must exist on this
+ * machine, a choice may already be stored on disk, and the app layer has its
+ * own idea of whether a model is configured. All three are read from their
+ * stores rather than mirrored into state, so the panel cannot claim a
+ * connection the app does not have.
+ *
+ * pi is installed separately from quireth, so availability is probed once on
+ * mount (unless something else already probed recently) and can be re-probed
+ * after the learner installs it.
+ */
+export function useModelConnection(): ModelConnection {
+  const [choice, setChoice] = useState<ModelChoice | null>(() => loadChoice());
+  const [workingDir, setWorkingDir] = useState<string | null>(null);
+  const [probed, setProbed] = useState(hasProbedHarnessAvailability);
+  const [rechecking, setRechecking] = useState(false);
+
+  useSyncExternalStore(
+    subscribeHarnessAvailability,
+    getHarnessAvailabilitySnapshot,
+  );
+  const configured = useSyncExternalStore(subscribeModel, modelConfigured);
+  const available = isHarnessAvailable(PI);
+
+  useEffect(() => {
+    let live = true;
+    void resolveWorkingDir().then((dir) => {
+      if (live) setWorkingDir(dir);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (probed) return;
+    let live = true;
+    void probeHarnessAvailability()
+      .catch(() => undefined)
+      .then(() => {
+        if (live) setProbed(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [probed]);
+
+  // Applying is the only effect with side effects outside React: it either
+  // hands the chosen model to the app instance, or hands it "" when pi is
+  // missing so quireth keeps refusing instead of starting a turn that cannot
+  // run. `modelConfigured()` is read directly to avoid re-running on its own
+  // notification.
+  useEffect(() => {
+    if (workingDir == null) return;
+    const next = choice && available ? choice : null;
+    if (next) {
+      connectModel(next, workingDir);
+    } else if (modelConfigured()) {
+      connectModel(null, workingDir);
+    }
+  }, [choice, available, workingDir]);
+
+  const selectProvider = useCallback((providerId: string) => {
+    setChoice((current) => {
+      const next = chooseProvider(current, providerId);
+      if (next) saveChoice(next);
+      return next;
+    });
+  }, []);
+
+  const selectModel = useCallback((modelId: string) => {
+    setChoice((current) => {
+      const next = chooseModel(current, modelId);
+      if (next) saveChoice(next);
+      return next;
+    });
+  }, []);
+
+  const forget = useCallback(() => {
+    clearChoice();
+    setChoice(null);
+  }, []);
+
+  const recheck = useCallback(() => {
+    setRechecking(true);
+    void probeHarnessAvailability({ force: true })
+      .catch(() => undefined)
+      .then(() => {
+        setProbed(true);
+        setRechecking(false);
+      });
+  }, []);
+
+  const provider = useMemo(
+    () => (choice ? findProvider(choice.providerId) : undefined),
+    [choice],
+  );
+  const models = useMemo(
+    () => (choice ? modelsForProvider(choice.providerId) : EMPTY_MODELS),
+    [choice],
+  );
+  const model = useMemo(
+    () => models.find((entry) => entry.id === choice?.modelId),
+    [models, choice],
+  );
+
+  return {
+    choice,
+    provider,
+    model,
+    models,
+    configured,
+    available,
+    probed,
+    rechecking,
+    workingDir,
+    selectProvider,
+    selectModel,
+    forget,
+    recheck,
+  };
+}

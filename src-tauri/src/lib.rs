@@ -49,7 +49,7 @@ mod resources;
 mod search;
 mod session_store;
 mod skills;
-pub mod ssh_askpass;
+
 mod tool_detail;
 #[cfg(target_os = "macos")]
 mod trackpad_zoom;

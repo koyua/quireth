@@ -1,7 +1,7 @@
 import { ChevronDown, Plus } from "../../../shared/ui/icons";
+import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
 import type { Course, DocMeta } from "../model/types";
 import { summarizeDocs } from "./format";
-import { BUTTON_QUIET } from "./styles";
 
 export type WorkspaceTab = "documents" | "ask" | "lesson";
 
@@ -83,15 +83,10 @@ export function WorkspaceHeader({
               <ChevronDown className="pointer-events-none absolute top-1/2 right-1.5 size-3 -translate-y-1/2 text-content/30" />
             </div>
           ) : null}
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={onNewCourse}
-            className={BUTTON_QUIET}
-          >
+          <SecondaryButton disabled={disabled} onClick={onNewCourse}>
             <Plus className="size-3.5" />
             New course
-          </button>
+          </SecondaryButton>
         </div>
       </div>
 

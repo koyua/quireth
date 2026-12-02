@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Lesson } from "../../lesson/model/schema";
+import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
 import type { Course, DocMeta } from "../model/types";
 import { retrieveFor } from "../model/pipeline";
 import { AskPane, type AskRetrieve, type AskTurn } from "./AskPane";
@@ -145,13 +146,7 @@ export function CourseWorkspace({
               <p className="text-[12px] leading-relaxed text-content/50">
                 {error}
               </p>
-              <button
-                type="button"
-                onClick={dismissError}
-                className="shrink-0 text-[10.5px] text-content/35 transition-colors hover:text-content/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content/40"
-              >
-                Dismiss
-              </button>
+              <SecondaryButton onClick={dismissError}>Dismiss</SecondaryButton>
             </div>
           ) : null}
         </div>

@@ -1,5 +1,5 @@
 import { Sparkles } from "../../../shared/ui/icons";
-import { BUTTON_PRIMARY } from "./styles";
+import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
 
 /** The lesson tab before a first generation. Honest, with the one real action. */
 export function NoLessonPane({
@@ -23,15 +23,15 @@ export function NoLessonPane({
           A lesson is built from the documents in this course and cites the
           pages it used.
         </p>
-        <button
-          type="button"
-          onClick={onGenerate}
-          disabled={!canGenerate || generating}
-          className={`${BUTTON_PRIMARY} mt-4`}
-        >
-          <Sparkles className="size-3.5" />
-          {generating ? "Generating…" : "Generate lesson"}
-        </button>
+        <div className="mt-4">
+          <SecondaryButton
+            onClick={onGenerate}
+            disabled={!canGenerate || generating}
+          >
+            <Sparkles className="size-3.5" />
+            {generating ? "Generating…" : "Generate lesson"}
+          </SecondaryButton>
+        </div>
         {!modelConnected ? (
           <p className="mt-2 text-[11px] text-content/30">
             Lesson generation needs a connected model.

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { BUTTON_PRIMARY, BUTTON_QUIET, FIELD } from "./styles";
+import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
+import { FIELD } from "./styles";
 
 /**
  * Two fields, because a course needs a name and an exam target. It stays open
@@ -59,16 +60,13 @@ export function NewCourseForm({
             />
           </div>
           <div className="mt-3 flex items-center gap-2">
-            <button
+            <SecondaryButton
               type="submit"
               disabled={!name.trim() || submitting}
-              className={BUTTON_PRIMARY}
             >
               {submitting ? "Creating…" : "Create course"}
-            </button>
-            <button type="button" onClick={onCancel} className={BUTTON_QUIET}>
-              Cancel
-            </button>
+            </SecondaryButton>
+            <SecondaryButton onClick={onCancel}>Cancel</SecondaryButton>
           </div>
         </div>
       </form>

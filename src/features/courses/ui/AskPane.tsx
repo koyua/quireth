@@ -6,6 +6,8 @@ import {
   type KeyboardEvent,
 } from "react";
 import { ArrowUp } from "../../../shared/ui/icons";
+import { PaneHeader } from "../../../shared/ui/PaneHeader";
+import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
 import { AskTranscript, type AskTurnRecord } from "./AskTranscript";
 import type { Citation } from "./citations";
 
@@ -148,15 +150,17 @@ export function AskPane({
         hidden ? "hidden" : "flex"
       } min-h-0 flex-1 flex-col`}
     >
-      <div className="mx-auto w-full max-w-[68ch] shrink-0 px-6 pt-7">
-        <h2 className="text-[18px] leading-snug font-medium tracking-tight text-content/90">
-          Ask your material
-        </h2>
-        <p className="mt-1 text-[11.5px] text-content/35">
-          {documentCount} {documentCount === 1 ? "document" : "documents"}
-          {courseName ? ` in ${courseName}` : ""} · answers cite their pages
-        </p>
-      </div>
+      <PaneHeader className="mx-auto h-auto w-full max-w-[68ch] px-6 pt-7 pb-3">
+        <div className="min-w-0">
+          <h2 className="text-[18px] leading-snug font-medium tracking-tight text-content/90">
+            Ask your material
+          </h2>
+          <p className="mt-1 text-[11.5px] font-normal text-content/35">
+            {documentCount} {documentCount === 1 ? "document" : "documents"}
+            {courseName ? ` in ${courseName}` : ""} · answers cite their pages
+          </p>
+        </div>
+      </PaneHeader>
 
       <AskTranscript
         turns={turns}
@@ -189,14 +193,13 @@ export function AskPane({
               }
               className="max-h-40 min-h-[38px] flex-1 resize-none bg-transparent text-[13px] leading-relaxed text-content outline-none placeholder:text-content/25 disabled:cursor-default"
             />
-            <button
+            <SecondaryButton
               type="submit"
               disabled={!connected || pending || !draft.trim()}
               aria-label="Ask"
-              className="grid size-7 shrink-0 place-items-center rounded-md bg-content text-background-base transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content/40 disabled:cursor-default disabled:opacity-25"
             >
               <ArrowUp className="size-3.5" />
-            </button>
+            </SecondaryButton>
           </div>
           <p className="mt-1.5 text-[10px] text-content/25">
             {connected

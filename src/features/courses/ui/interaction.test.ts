@@ -80,10 +80,12 @@ describe("DocumentList", () => {
     expect(container.textContent).toContain("3 pages yielded no text.");
     const trash = container.querySelector('button[aria-label="Remove chapter.pdf"]');
     await act(async () => click(trash));
-    expect(container.textContent).toContain("Remove?");
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog?.textContent).toContain("Remove?");
+    expect(dialog?.textContent).toContain("chapter.pdf");
     expect(removed).toHaveLength(0);
 
-    const confirm = [...container.querySelectorAll("button")].find(
+    const confirm = [...(dialog?.querySelectorAll("button") ?? [])].find(
       (entry) => entry.textContent?.trim() === "Remove",
     );
     await act(async () => click(confirm ?? null));
