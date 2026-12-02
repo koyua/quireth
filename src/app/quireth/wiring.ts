@@ -1,0 +1,181 @@
+import type { GenerateLesson } from "../../features/courses/ui/CourseWorkspace";
+import type { AskRetrieve } from "../../features/courses/ui/AskPane";
+import { citationsFromChunks } from "../../features/courses/ui/citations";
+import { activeCourseId } from "../../features/courses/model/active";
+import { listCourses, listDocs } from "../../features/courses/model/store";
+import { contextFor } from "../../features/courses/model/context";
+import { retrieveFor } from "../../features/courses/model/pipeline";
+import { loadAgent, loadPedagogy } from "../../features/agent/model/store";
+import { composeTurn } from "../../features/agent/model/compose";
+import { lessonPrompt } from "../../features/lesson/model/prompt";
+import { parseLesson } from "../../features/lesson/model/parse";
+import { runTurn } from "../../integrations/harness/quireth/runTurn";
+import type { RankedChunk } from "../../features/index/model/rank";
+
+/**
+ * The app layer's binding of the workspace's model-shaped props.
+ *
+ * The workspace was built to receive its model work rather than reach for it,
+ * so the screens can render with no model at all. This file is the one place
+ * that decides what "no model" means: `modelId` stays empty until the learner
+ * connects a plan, and every entry point below refuses clearly rather than
+ * streaming an apology from a model that was never called.
+ */
+
+let modelId = "";
+let workingDir = ".";
+
+export function configureModel(next: { modelId: string; workingDir: string }): void {
+  modelId = next.modelId;
+  workingDir = next.workingDir;
+}
+
+export function modelConfigured(): boolean {
+  return modelId.length > 0;
+}
+
+function requireModel(): string {
+  if (!modelId) throw new Error("No model connected. Connect a plan in settings first.");
+  return modelId;
+}
+
+/** Enough material for a lesson or an answer, cut at a chunk boundary. */
+const CONTEXT_BUDGET_CHARS = 12_000;
+
+async function gather(question: string): Promise<RankedChunk[]> {
+  const courseId = activeCourseId();
+  if (!courseId) return [];
+  return retrieveFor(courseId, question);
+}
+
+export const askRetrieve: AskRetrieve = async (question) => {
+  const courseId = activeCourseId();
+  if (!courseId) return [];
+  const [chunks, docs] = await Promise.all([
+    retrieveFor(courseId, question),
+    listDocs(courseId),
+  ]);
+  return citationsFromChunks(chunks, docs);
+};
+
+/**
+ * Stream one answer. Yields text as it arrives; the queue exists because the
+ * harness reports deltas through a callback while the UI consumes an async
+ * iterator, and a single-threaded loop is the simplest honest bridge.
+ */
+export async function* askTurn(question: string): AsyncIterable<string> {
+  const model = requireModel();
+  const courseId = activeCourseId();
+  const chunks = await gather(question);
+  const courses = courseId ? await listCourses() : [];
+  const courseName = courses.find((course) => course.id === courseId)?.name ?? "this course";
+
+  const { system, user } = composeTurn({
+    agent: await loadAgent(),
+    pedagogy: loadPedagogy(),
+    mode: "chat",
+    courseName,
+    history: [],
+    userMessage: question,
+    retrievedContext: contextFor(chunks, CONTEXT_BUDGET_CHARS),
+  });
+
+  const queue: string[] = [];
+  let done = false;
+  let failure: Error | undefined;
+  let wake: (() => void) | undefined;
+
+  const nudge = () => {
+    const resume = wake;
+    wake = undefined;
+    resume?.();
+  };
+
+  await runTurn({
+    system,
+    user,
+    model,
+    cwd: workingDir,
+    onDelta: (text) => {
+      queue.push(text);
+      nudge();
+    },
+    onDone: () => {
+      done = true;
+      nudge();
+    },
+    onError: (message) => {
+      failure = new Error(message);
+      done = true;
+      nudge();
+    },
+  });
+
+  while (!done || queue.length > 0) {
+    if (queue.length > 0) {
+      yield queue.shift() as string;
+      continue;
+    }
+    if (done) break;
+    await new Promise<void>((resolve) => {
+      wake = resolve;
+    });
+  }
+
+  if (failure) throw failure;
+}
+
+/** Pull a JSON object out of a reply that may be fenced or preceded by prose. */
+function jsonFrom(text: string): unknown {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const body = fenced ? fenced[1] : text;
+  const start = body.indexOf("{");
+  const end = body.lastIndexOf("}");
+  if (start === -1 || end <= start) {
+    throw new Error("The model replied without a lesson document.");
+  }
+  return JSON.parse(body.slice(start, end + 1));
+}
+
+export const generateLesson: GenerateLesson = async ({ course, docs }) => {
+  const model = requireModel();
+  const chunks = await retrieveFor(course.id, `${course.name} outline and key topics`);
+
+  const { system, user } = composeTurn({
+    agent: await loadAgent(),
+    pedagogy: loadPedagogy(),
+    mode: "chat",
+    courseName: course.name,
+    history: [],
+    // The lesson prompt already carries the JSON contract, so the composer is
+    // used in plain mode rather than attaching a second copy of it.
+    userMessage: lessonPrompt({
+      subject: course.name,
+      examTarget: course.examTarget,
+      topic: docs.map((doc) => doc.name).join(", "),
+      sources: chunks.map((chunk) => ({
+        docId: chunk.docId,
+        label: `${chunk.docId} pp. ${chunk.pageFrom}-${chunk.pageTo}`,
+        excerpt: chunk.text,
+      })),
+    }),
+    retrievedContext: contextFor(chunks, CONTEXT_BUDGET_CHARS),
+  });
+
+  let reply = "";
+  await runTurn({
+    system,
+    user,
+    model,
+    cwd: workingDir,
+    onDelta: (text) => {
+      reply += text;
+    },
+    onDone: () => undefined,
+    onError: (message) => {
+      throw new Error(message);
+    },
+  });
+
+  return parseLesson(jsonFrom(reply));
+};

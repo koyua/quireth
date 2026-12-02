@@ -8,8 +8,8 @@ const DOES = [
 
 const DOES_NOT = [
   "No cloud and no upload",
-  "No account and no sign-in",
-  "No reading leaves this computer",
+  "No account or sign-in",
+  "No sync between devices",
 ];
 
 /**
@@ -34,12 +34,12 @@ export function EmptyState({
         {firstRun ? "First run" : "Empty course"}
       </p>
       <h1 className="mt-3 text-[24px] leading-[1.2] font-medium tracking-[-0.02em]">
-        Drop a chapter in.
+        Start with a chapter.
       </h1>
       <p className="mt-3 max-w-[48ch] text-[13.5px] leading-[1.7] text-content/45">
         quireth turns a chapter, a syllabus or a reading pack into short lessons
-        with figures and graded practice. Close the book with a page number for
-        every claim it makes.
+        with figures and graded practice, and puts a page number behind every
+        claim.
       </p>
 
       <div className="mt-8 grid grid-cols-2 gap-x-8 border-t border-stroke/60 pt-5">

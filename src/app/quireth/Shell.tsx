@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { CourseWorkspace } from "../../features/courses/ui/CourseWorkspace";
+import { askRetrieve, askTurn, generateLesson } from "./wiring";
 import { AgentDock } from "./AgentDock";
 import { AppearancePeek } from "./AppearancePeek";
 import { CourseRail } from "./CourseRail";
@@ -35,20 +37,12 @@ export function Shell() {
 
         {/* `chat-pane-background` is the inherited class that paints
             --chat-background-image plus whichever effect is active. */}
-        <section
-          className="chat-pane-background relative flex flex-1 items-center justify-center px-10 pb-24"
-          data-session-empty="true"
-        >
-          <div className="max-w-[420px] text-center">
-            <h1 className="text-[22px] font-medium tracking-tight">
-              Drop a chapter in.
-            </h1>
-            <p className="mt-3 text-[13.5px] leading-relaxed text-content/45">
-              Your PDF, your notes, your syllabus. quireth turns them into short
-              lessons with figures and graded practice, and never leaves your
-              machine.
-            </p>
-          </div>
+        <section className="chat-pane-background relative flex flex-1 flex-col overflow-hidden">
+          <CourseWorkspace
+            runTurn={askTurn}
+            retrieve={askRetrieve}
+            generateLesson={generateLesson}
+          />
         </section>
       </main>
 

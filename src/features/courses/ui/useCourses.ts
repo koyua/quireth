@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { setActiveCourseId } from "../model/active";
 import {
   createCourse as createCourseRecord,
   deleteCourse as deleteCourseRecord,
@@ -27,6 +28,11 @@ function messageOf(cause: unknown, fallback: string): string {
 export function useCourses() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // The app layer builds the model calls; it reads the open course from here.
+  useEffect(() => {
+    setActiveCourseId(selectedId);
+  }, [selectedId]);
   const [docs, setDocs] = useState<DocMeta[]>([]);
   const [loading, setLoading] = useState(true);
   const [docsLoading, setDocsLoading] = useState(false);

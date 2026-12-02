@@ -1,7 +1,7 @@
 import { ChevronDown, Plus } from "../../../shared/ui/icons";
 import type { Course, DocMeta } from "../model/types";
 import { summarizeDocs } from "./format";
-import { BUTTON_ICON } from "./styles";
+import { BUTTON_QUIET } from "./styles";
 
 export type WorkspaceTab = "documents" | "ask" | "lesson";
 
@@ -84,12 +84,11 @@ export function WorkspaceHeader({
           ) : null}
           <button
             type="button"
-            aria-label="New course"
-            title="New course"
             onClick={onNewCourse}
-            className={BUTTON_ICON}
+            className={BUTTON_QUIET}
           >
             <Plus className="size-3.5" />
+            New course
           </button>
         </div>
       </div>

@@ -1,14 +1,17 @@
 import { FilePlus, Sparkles } from "../../../shared/ui/icons";
 import type { DocMeta } from "../model/types";
 import { DocumentList } from "./DocumentList";
+import { EmptyState } from "./EmptyState";
 import { BUTTON_PRIMARY, BUTTON_QUIET } from "./styles";
 
 /**
- * The document shelf. Add and generate sit on the same line as the heading so
- * the reading surface below has nothing between it and the text.
+ * The document shelf: the loading line, the honest empty state, or the list.
+ * Add and generate sit on the heading line so nothing stands between the
+ * learner and the documents.
  */
 export function MaterialPane({
   docs,
+  loading,
   adding,
   working,
   canGenerate,
@@ -19,6 +22,7 @@ export function MaterialPane({
   onRemove,
 }: {
   docs: readonly DocMeta[];
+  loading: boolean;
   adding: boolean;
   working: boolean;
   canGenerate: boolean;
@@ -28,6 +32,31 @@ export function MaterialPane({
   onGenerate: () => void;
   onRemove: (doc: DocMeta) => void | Promise<void>;
 }) {
+  if (loading) {
+    return (
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-[68ch] px-6 py-10">
+          <p className="text-[12px] text-content/30">Reading documents…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (docs.length === 0) {
+    return (
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-[68ch] px-6 py-10">
+          <EmptyState
+            firstRun={false}
+            actionLabel="Add a PDF"
+            onAddFirstPdf={onAddPdf}
+            busy={working}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-none">
       <div className="mx-auto w-full max-w-[68ch] px-6 pb-16">

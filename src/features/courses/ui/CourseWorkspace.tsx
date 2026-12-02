@@ -161,6 +161,7 @@ export function CourseWorkspace({
 
   const canGenerate = Boolean(generateLesson) && docs.length > 0;
   const showTabs = docs.length > 0 || Boolean(lesson);
+  const activeTab: WorkspaceTab = showTabs ? tab : "documents";
   const searchCourse: AskRetrieve =
     retrieve ??
     (async (question) =>
@@ -172,7 +173,7 @@ export function CourseWorkspace({
         course={course}
         courses={library.courses}
         docs={docs}
-        tab={tab}
+        tab={activeTab}
         showTabs={showTabs}
         disabled={working}
         onTab={setTab}
@@ -188,34 +189,24 @@ export function CourseWorkspace({
       />
       {creating ? (
         <NewCourseForm onCreate={createCourse} onCancel={() => setCreating(false)} />
-      ) : tab === "ask" ? null : tab === "lesson" && lesson ? (
+      ) : activeTab === "ask" ? null : activeTab === "lesson" && lesson ? (
         <LessonPane
           lesson={lesson}
           docs={docs}
           onRegenerate={generateLesson ? () => void generate() : undefined}
           regenerating={generating}
         />
-      ) : tab === "lesson" ? (
+      ) : activeTab === "lesson" ? (
         <NoLessonPane
           canGenerate={canGenerate}
           generating={generating}
           modelConnected={Boolean(generateLesson)}
           onGenerate={() => void generate()}
         />
-      ) : docs.length === 0 ? (
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[68ch] px-6 py-10">
-            <EmptyState
-              firstRun={false}
-              actionLabel="Add a PDF"
-              onAddFirstPdf={() => void handleAddPdf()}
-              busy={working}
-            />
-          </div>
-        </div>
       ) : (
         <MaterialPane
           docs={docs}
+          loading={library.docsLoading}
           adding={adding}
           working={working}
           canGenerate={canGenerate}
@@ -230,13 +221,13 @@ export function CourseWorkspace({
       {!creating && docs.length > 0 ? (
         <AskPane
           key={course.id}
-          hidden={tab !== "ask"}
+          hidden={activeTab !== "ask"}
           runTurn={runTurn}
           retrieve={searchCourse}
           courseName={course.name}
           documentCount={docs.length}
         />
-      ) : !creating && tab === "ask" ? (
+      ) : !creating && activeTab === "ask" ? (
         <div className="mx-auto w-full max-w-[68ch] px-6 pt-10">
           <p className="text-[12.5px] text-content/40">
             Add a document to ask questions about it.
