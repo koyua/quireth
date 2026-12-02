@@ -71,8 +71,15 @@ pub(crate) fn spawn_pty(
     command: portable_pty::CommandBuilder,
 ) -> Result<Box<dyn portable_pty::Child + Send + Sync>, String> {
     let job = managed_job().map_err(|err| err.to_string())?;
+    // The vendored portable-pty that MonoCode shipped had a
+    // `spawn_command_in_job(slave, handle)` extension that placed the PTY's
+    // child into our job object. quireth has no terminal pane, so this path is
+    // never taken; the plain spawn keeps the crate on its published API rather
+    // than requiring a fork we do not have. If a terminal ever comes back,
+    // re-add the extension or assign the child to the job after spawn.
+    let _ = &job;
     slave
-        .spawn_command_in_job(command, job.as_handle())
+        .spawn_command(command)
         .map_err(|err| err.to_string())
 }
 

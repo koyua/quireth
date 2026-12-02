@@ -306,6 +306,12 @@ pub fn run() {
             menu::dispatch(app, event.id().as_ref());
         })
         .invoke_handler(tauri::generate_handler![
+            pty::pty_spawn,
+            pty::pty_write,
+            pty::pty_resize,
+            pty::pty_status,
+            pty::pty_kill,
+            pty::pty_kill_all,
             pdf_parse::parse_pdf,
             control::control_enable,
             control::control_disable,
