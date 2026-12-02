@@ -177,6 +177,7 @@ export function AskPane({
           >
             <textarea
               rows={2}
+              aria-label="Ask about your material"
               value={draft}
               disabled={!connected}
               onChange={(event) => setDraft(event.target.value)}

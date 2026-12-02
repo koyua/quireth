@@ -64,6 +64,7 @@ export function WorkspaceHeader({
             <div className="relative">
               <select
                 aria-label="Switch course"
+                title={course.name}
                 value={course.id}
                 disabled={disabled}
                 onChange={(event) => onSelect(event.target.value)}
@@ -100,6 +101,7 @@ export function WorkspaceHeader({
             <button
               key={id}
               type="button"
+              aria-current={tab === id ? "page" : undefined}
               onClick={() => onTab(id)}
               className={`-mb-px border-b pb-2 text-[11.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content/40 ${
                 tab === id

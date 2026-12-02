@@ -1,6 +1,12 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CourseWorkspace } from "../../features/courses/ui/CourseWorkspace";
-import { askRetrieve, askTurn, generateLesson } from "./wiring";
+import {
+  askRetrieve,
+  askTurn,
+  generateLesson,
+  modelConfigured,
+  subscribeModel,
+} from "./wiring";
 import { AgentDock } from "./AgentDock";
 import { AppearancePeek } from "./AppearancePeek";
 import { CourseRail } from "./CourseRail";
@@ -15,6 +21,7 @@ import { CourseRail } from "./CourseRail";
  */
 export function Shell() {
   const [peek, setPeek] = useState(false);
+  const connected = useSyncExternalStore(subscribeModel, modelConfigured);
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background-base text-content">
@@ -39,9 +46,9 @@ export function Shell() {
             --chat-background-image plus whichever effect is active. */}
         <section className="chat-pane-background relative flex flex-1 flex-col overflow-hidden">
           <CourseWorkspace
-            runTurn={askTurn}
+            runTurn={connected ? askTurn : undefined}
             retrieve={askRetrieve}
-            generateLesson={generateLesson}
+            generateLesson={connected ? generateLesson : undefined}
           />
         </section>
       </main>

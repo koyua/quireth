@@ -28,6 +28,7 @@ const SCAN_MIN_EMPTY_PAGES = 3;
 export function likelyScanned(
   doc: Pick<DocMeta, "pages" | "emptyPages">,
 ): boolean {
+  if (doc.pages > 0 && doc.emptyPages.length === doc.pages) return true;
   const threshold = Math.max(
     SCAN_MIN_EMPTY_PAGES,
     Math.ceil(doc.pages * 0.2),

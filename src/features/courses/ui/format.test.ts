@@ -76,6 +76,14 @@ describe("emptyPageNote", () => {
     const short = doc({ pages: 5, emptyPages: [1, 2, 3] });
     expect(likelyScanned(short)).toBe(true);
   });
+
+  it("treats a document with no text on any page as a scan", () => {
+    const twoPageScan = doc({ pages: 2, emptyPages: [1, 2] });
+    expect(likelyScanned(twoPageScan)).toBe(true);
+    expect(emptyPageNote(twoPageScan)).toBe(
+      "2 pages have no text layer — this looks like a scanned book.",
+    );
+  });
 });
 
 describe("courseNameFromFile", () => {

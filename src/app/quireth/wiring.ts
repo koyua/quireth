@@ -25,9 +25,20 @@ import type { RankedChunk } from "../../features/index/model/rank";
 let modelId = "";
 let workingDir = ".";
 
+const listeners = new Set<() => void>();
+
+/** Lets the shell re-render the moment a plan is connected. */
+export function subscribeModel(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function configureModel(next: { modelId: string; workingDir: string }): void {
   modelId = next.modelId;
   workingDir = next.workingDir;
+  for (const listener of listeners) listener();
 }
 
 export function modelConfigured(): boolean {

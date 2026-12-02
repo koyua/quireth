@@ -65,9 +65,9 @@ export function IngestNotice({
         </p>
       ) : null}
 
-      {status === "done" && result ? (
+      {!error && status === "done" && result ? (
         <p className="mt-4 border-t border-stroke/50 pt-3 text-[11.5px] text-content/45">
-          Added {result.doc.name} — {result.doc.pages} pages,{" "}
+          Ingested {result.doc.name} — {result.doc.pages} pages,{" "}
           {result.emptyPages.length} without text.
         </p>
       ) : null}

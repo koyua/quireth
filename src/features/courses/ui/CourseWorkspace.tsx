@@ -101,7 +101,7 @@ export function CourseWorkspace({
   }
 
   async function handleSelect(id: string) {
-    if (working) return;
+    if (working || generating) return;
     ingest.reset();
     setCreating(false);
     setLesson(null);
@@ -126,7 +126,7 @@ export function CourseWorkspace({
 
   if (library.loading) {
     return (
-      <section className="chat-pane-background relative flex flex-1 items-center justify-center">
+      <section className="flex flex-1 items-center justify-center">
         <p className="text-[12px] text-content/30">Reading your library…</p>
       </section>
     );
@@ -134,7 +134,7 @@ export function CourseWorkspace({
 
   if (!course) {
     return (
-      <section className="chat-pane-background relative flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-10 py-12">
+      <section className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-10 py-12">
         <div className="w-full max-w-[520px]">
           <EmptyState
             onAddFirstPdf={() => void handleFirstPdf()}
@@ -148,7 +148,7 @@ export function CourseWorkspace({
               <button
                 type="button"
                 onClick={dismissError}
-                className="shrink-0 text-[10.5px] text-content/35 transition-colors hover:text-content/70"
+                className="shrink-0 text-[10.5px] text-content/35 transition-colors hover:text-content/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content/40"
               >
                 Dismiss
               </button>
@@ -168,14 +168,14 @@ export function CourseWorkspace({
       citationsFromChunks(await retrieveFor(course.id, question), docs));
 
   return (
-    <section className="chat-pane-background relative flex min-h-0 flex-1 flex-col">
+    <section className="flex min-h-0 flex-1 flex-col">
       <WorkspaceHeader
         course={course}
         courses={library.courses}
         docs={docs}
         tab={activeTab}
-        showTabs={showTabs}
-        disabled={working}
+        showTabs={showTabs && !creating}
+        disabled={working || generating}
         onTab={setTab}
         onSelect={(id) => void handleSelect(id)}
         onNewCourse={() => setCreating(true)}
@@ -208,7 +208,7 @@ export function CourseWorkspace({
           docs={docs}
           loading={library.docsLoading}
           adding={adding}
-          working={working}
+          working={working || generating}
           canGenerate={canGenerate}
           generating={generating}
           modelConnected={Boolean(generateLesson)}
@@ -218,13 +218,14 @@ export function CourseWorkspace({
             await library.removeDocument(doc.id);
             setLesson(null);
           }}
+          removeDisabled={generating}
         />
       )}
 
-      {!creating && docs.length > 0 ? (
+      {docs.length > 0 ? (
         <AskPane
           key={course.id}
-          hidden={activeTab !== "ask"}
+          hidden={creating || activeTab !== "ask"}
           runTurn={runTurn}
           retrieve={searchCourse}
           courseName={course.name}

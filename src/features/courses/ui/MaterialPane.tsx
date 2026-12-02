@@ -20,6 +20,7 @@ export function MaterialPane({
   onAddPdf,
   onGenerate,
   onRemove,
+  removeDisabled = false,
 }: {
   docs: readonly DocMeta[];
   loading: boolean;
@@ -31,6 +32,7 @@ export function MaterialPane({
   onAddPdf: () => void;
   onGenerate: () => void;
   onRemove: (doc: DocMeta) => void | Promise<void>;
+  removeDisabled?: boolean;
 }) {
   if (loading) {
     return (
@@ -91,7 +93,11 @@ export function MaterialPane({
           </div>
         </div>
         <div className="mt-2">
-          <DocumentList docs={docs} onRemove={onRemove} />
+          <DocumentList
+            docs={docs}
+            onRemove={onRemove}
+            disabled={removeDisabled}
+          />
         </div>
       </div>
     </div>

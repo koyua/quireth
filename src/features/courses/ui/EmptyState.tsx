@@ -1,13 +1,13 @@
 import { Check, FilePlus, Minus } from "../../../shared/ui/icons";
 
 const DOES = [
-  "Reads the PDFs already on this machine",
-  "Builds short lessons with the page behind every claim",
-  "Grades practice against what the source actually says",
+  "Reads PDFs already on this machine",
+  "Builds lessons with cited pages",
+  "Grades practice against the source",
 ];
 
 const DOES_NOT = [
-  "No cloud and no upload",
+  "No cloud, no upload",
   "No account or sign-in",
   "No sync between devices",
 ];
@@ -84,7 +84,7 @@ export function EmptyState({
         className="mt-8 inline-flex items-center gap-1.5 rounded-md bg-content px-3 py-1.5 text-[12px] font-medium text-background-base transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content/40 disabled:cursor-default disabled:opacity-35"
       >
         <FilePlus className="size-3.5" />
-        {busy ? "Opening…" : actionLabel}
+        {busy ? "Reading…" : actionLabel}
       </button>
       <p className="mt-3 text-[10.5px] text-content/30">
         PDFs stay where they are. quireth only reads them.

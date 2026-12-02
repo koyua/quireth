@@ -11,9 +11,12 @@ import { emptyPageNote, likelyScanned } from "./format";
 export function DocumentList({
   docs,
   onRemove,
+  disabled = false,
 }: {
   docs: readonly DocMeta[];
   onRemove: (doc: DocMeta) => void | Promise<void>;
+  /** Locked while a lesson is being generated from this list. */
+  disabled?: boolean;
 }) {
   const [armedId, setArmedId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -27,6 +30,7 @@ export function DocumentList({
   }
 
   async function remove(doc: DocMeta) {
+    if (disabled) return;
     setRemovingId(doc.id);
     try {
       await onRemove(doc);
@@ -75,7 +79,8 @@ export function DocumentList({
                 <span className="text-[10.5px] text-content/35">Remove?</span>
                 <button
                   type="button"
-                  disabled={removing}
+                  autoFocus
+                  disabled={removing || disabled}
                   onClick={() => void remove(doc)}
                   className="rounded px-1.5 py-0.5 text-[10.5px] text-content/80 transition-colors hover:bg-content/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content/40 disabled:opacity-40"
                 >
@@ -94,8 +99,9 @@ export function DocumentList({
               <button
                 type="button"
                 aria-label={`Remove ${doc.name}`}
+                disabled={disabled}
                 onClick={() => setArmedId(doc.id)}
-                className="grid size-6 shrink-0 place-items-center rounded-md text-content/20 transition-colors hover:bg-content/8 hover:text-content/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content/40"
+                className="grid size-6 shrink-0 place-items-center rounded-md text-content/20 transition-colors hover:bg-content/8 hover:text-content/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-content/40 disabled:cursor-default disabled:opacity-25 disabled:hover:bg-transparent"
               >
                 <Trash2 className="size-3.5" />
               </button>
