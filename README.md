@@ -1,98 +1,76 @@
-<h1 align="center">Monocode</h1>
+# quireth
 
-<p align="center">
-  <strong>A GUI for your coding agents.</strong>
-</p>
+A desktop study tool for Indian professional exams — CA, CS, CMA, CFA.
 
-<p align="center">
-  <img width="1680" height="1050" alt="MonoCode with agent sessions open side by side" src="https://github.com/user-attachments/assets/89e04066-69de-473d-9aab-88b9ca3e3b7b" />
-</p>
+You bring the material and your own model access. quireth turns a chapter of
+*your* textbook into a lesson, and marks your written answers the way an
+examiner would.
 
-> [!NOTE]
-> **Try the new [Monocode Native preview](https://github.com/hardbeat920/monocode/releases)**, our experimental Rust + GPUI app for macOS, Linux and Windows. Read the [preview details](#monocode-native-preview) before installing.
+## What it does
 
-Works with your subscriptions on Claude Code, Codex, Cursor, Grok Build, OpenCode, Antigravity, Pi, omp, fx, Hermes Agent, and Devin. If they’re installed and logged in, MonoCode can run them. Tabs are sessions. The composer is the input. MonoCode does not sell tokens.
+**Teaches from your pages, not from the internet.** Drop a PDF in. quireth
+extracts the text with its position and font size, works out the outline, and
+chunks the chapter along its own structure. Every factual block in a generated
+lesson carries a page citation back into your book, so you can check it.
 
-## Install
+**Renders a lesson, not a chat log.** Lessons are typed documents — prose,
+tables, formulas, glossed terms, and fourteen kinds of figure, from waterfalls
+to T-accounts. They are searchable, diffable and testable without a browser.
 
-Install and sign in to at least one supported agent first. See [provider setup](docs/providers.md) for instructions.
+**Marks you strictly.** A blank-page answer is graded point by point against a
+marking scheme. A point is awarded only when you actually made it. The marker is
+told to be strict, because a friendly marker costs you marks in the exam.
 
-| Platform | Native | Tauri |
-| --- | --- | --- |
-| macOS, Apple Silicon | [MonocodeNative_aarch64.dmg](https://github.com/hardbeat920/monocode/releases/download/native-v0.16.0-preview.14/MonocodeNative_0.16.0-preview.14_aarch64.dmg) | [MonoCode.dmg](https://dl.usemono.dev/MonoCode.dmg) |
-| macOS, Intel | [MonocodeNative_x64.dmg](https://github.com/hardbeat920/monocode/releases/download/native-v0.16.0-preview.14/MonocodeNative_0.16.0-preview.14_x64.dmg) | [MonoCode_x64.dmg](https://dl.usemono.dev/MonoCode_x64.dmg) |
-| Linux, x86_64 | [.deb, .rpm, or AppImage](https://github.com/hardbeat920/monocode/releases/tag/native-v0.16.0-preview.14) | [.deb, .rpm, or AppImage](https://github.com/hardbeat920/monocode/releases/latest) |
-| Windows, x86_64 | [Installer](https://github.com/hardbeat920/monocode/releases/download/native-v0.16.0-preview.14/MonocodeNative_0.16.0-preview.14_x64-setup.exe) | [Installer](https://github.com/hardbeat920/monocode/releases/latest) |
+**Schedules the revision.** Graded attempts feed an FSRS queue, so what you got
+wrong comes back sooner.
 
-On macOS, open the DMG and drag MonoCode to Applications. On Windows, run the installer. See [Linux setup](docs/install.md) for dependencies and package instructions.
+## What it does not do
 
-## Get started
+- No account, no sync, no telemetry. Your PDFs stay where they are on disk.
+- No bundled model. You connect a plan you already pay for — ChatGPT, GitHub
+  Copilot, SuperGrok, Meta Muse, Kimi, Z.AI, Qwen or Xiaomi — or an API key.
+- No Claude Pro/Max subscription: Anthropic only permits plan sign-in inside
+  Claude Code. Use an Anthropic API key instead.
 
-Open a project folder, choose an agent, and send a message. Each tab is a session. Split panes to work with sessions side by side.
+## How it is put together
 
-- Keep conversations organized by project.
-- Use separate Git worktrees for parallel tasks.
-- Edit files and review changes in the app.
-- Start a message with `/operator` to let an agent open sessions and manage worktrees and notes.
+| | |
+|---|---|
+| Shell | Tauri 2 · Vite 7 · React 19 · TypeScript 5.8 |
+| Design | Tailwind v4 `@theme` tokens, glass and background effects inherited from MonoCode |
+| Model | `pi`, one bundled harness, one provider surface |
+| Parsing | `pdfjs-dist` in the webview → positioned text with font size |
+| Retrieval | BM25 + identifier pinning, merged by reciprocal rank fusion. No vectors. |
+| Lesson | `zod` schema → validated document model → renderer with KaTeX |
+| Practice | examiner-strict rubric marking · `ts-fsrs` scheduling |
+| Storage | IndexedDB for metadata and derived text. PDFs are never moved or copied. |
 
-Monos are experimental agents that work across your projects. They keep a memory and can run scheduled tasks you set up with them.
-
-MonoCode is still early. If something breaks, [report a bug](https://github.com/hardbeat920/monocode/issues).
-
-## Guides
-
-- [Provider setup](docs/providers.md)
-- [Linux installation](docs/install.md)
-- [Agent access with /operator](docs/agent-access.md)
-- [Remote sessions, experimental](docs/remote-access.md)
-
-## Build from source
-
-You’ll need Node.js 20+ and a stable Rust toolchain. See [build setup](docs/building.md) for platform dependencies and packaging.
-
-The mobile app is a separate Expo project in [`mobile/`](mobile/README.md). Run it with `cd mobile && npm install && npm start`.
+## Running it
 
 ```bash
 npm install
-npm run tauri dev
+npm run tauri:dev
 ```
 
-Small, focused contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Building the desktop binary needs the platform webview toolchain — on Debian or
+Ubuntu that is `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`,
+`libayatana-appindicator3-dev` and `patchelf`.
 
-## Monocode Native preview
-
-The Rust + GPUI app is an experimental preview. React/Tauri remains the
-production app.
-
-Download a packaged preview for macOS, Linux or Windows from the
-[releases page](https://github.com/hardbeat920/monocode/releases). See
-[known limitations](docs/native/parity.md) before testing.
-
-You can install it alongside MonoCode, but **the preview uses your existing
-MonoCode database and saves changes there**. Back up your data with the app
-closed before testing, and avoid editing the same conversations in both apps
-at once.
-
-To try GPUI from this checkout with Node.js 22+, Rust and Xcode on macOS:
-
-```sh
-npm run native:dev     # launch with a separate development database
-npm run native:build   # create an optimized app using installed MonoCode data
+```bash
+npx tsc --noEmit     # types
+npx vitest run       # tests
+npx vite build       # frontend bundle
 ```
 
-Type `r` then Enter in the development terminal to rebuild and restart; there is
-no hot reload. The release app saves changes to your installed MonoCode data.
-See the [native guide](docs/native/README.md) for prerequisites, build output,
-checks and preview limitations.
+## Status
 
-## Contributors
+The foundation is built and tested — ingest, chunking, retrieval, the lesson
+model and renderer, fourteen figures, grading and scheduling. The screens, the
+agent's turn loop and packaging are being wired now. This is a tool, not a
+product launch: it ships as a binary you run, with no domain and no account
+system behind it.
 
-Thanks to everyone who contributes to MonoCode!
-
-[![MonoCode contributors](https://contrib.rocks/image?repo=hardbeat920/monocode)](https://github.com/hardbeat920/monocode/graphs/contributors)
-
-Contributor image by [contrib.rocks](https://contrib.rocks).
-
-## License
-
-[MIT](LICENSE). Provider names and logos are trademarks of their owners. See [NOTICE](NOTICE).
+`docs/01-lesson-schema.md` is the document model. `docs/02-stack.md` is the
+stack and the rejected alternatives. `docs/03-prune-list.md` records what came
+out of the MonoCode fork and why. `docs/04-decisions-log.md` records the
+decisions that reversed, and what each reversal cost.
