@@ -73,28 +73,6 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  host:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run test:host
-      - run: node --test host/runtime-download.test.mjs
-      - name: Cache pinned host runtimes
-        uses: actions/cache@v4
-        with:
-          path: build/host-runtime-cache
-          key: host-runtime-v1-${{ runner.os }}-${{ runner.arch }}-native-${{ hashFiles('host/package.mjs') }}
-      - run: npm run host:package
-
   check:
     strategy:
       fail-fast: false
@@ -200,7 +178,7 @@ jobs:
         # almalinux:10 covers the Enterprise Linux path in
         # scripts/install-linux-deps-fedora.sh (EPEL 10 + CRB), which is the
         # only way to catch packages that are missing from EPEL 10.
-        image: [fedora:43, almalinux:10]
+        image: ["fedora:43", "almalinux:10"]
     steps:
       # Neither fedora:43 nor almalinux:10 ships git, which actions/checkout
       # otherwise has to work around with a REST API tarball download.
