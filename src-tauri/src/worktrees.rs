@@ -459,26 +459,13 @@ fn removal_target(root: &Path, path: &Path) -> Result<Worktree, String> {
 }
 
 #[tauri::command(async)]
-pub fn git_worktree_check_remove(
-    cwd: String,
-    path: String,
-    force: bool,
-    terminals: State<'_, crate::pty::PtyHost>,
-) -> Result<(), String> {
+pub fn git_worktree_check_remove(cwd: String, path: String, force: bool) -> Result<(), String> {
     let path = expand_home(&path);
-    check_removal(
-        &expand_home(&cwd),
-        &path,
-        force,
-        terminals.has_working_dir(&path),
-    )
+    check_removal(&expand_home(&cwd), &path, force)
 }
 
-fn check_removal(root: &Path, path: &Path, force: bool, has_terminals: bool) -> Result<(), String> {
+fn check_removal(root: &Path, path: &Path, force: bool) -> Result<(), String> {
     let tree = removal_target(root, path)?;
-    if has_terminals {
-        return Err("Close the terminals using this worktree first.".into());
-    }
     // Sessions and their agents still exist during preflight. The actual
     // removal below checks them again after the session deletion lifecycle.
     if !force
@@ -704,13 +691,12 @@ pub fn git_worktree_remove(
     force: bool,
     keep_sessions: Option<bool>,
     store: State<'_, SessionStore>,
-    terminals: State<'_, crate::pty::PtyHost>,
     agents: State<'_, crate::process::HarnessHost>,
 ) -> Result<WorktreeRemoval, String> {
     let path = expand_home(&path);
     let _reservation = crate::worktree_lifecycle::reserve_removal(&path)?;
-    if terminals.has_working_dir(&path) || agents.has_working_dir(&path) {
-        return Err("Close the terminals and agent processes using this worktree first.".into());
+    if agents.has_working_dir(&path) {
+        return Err("Close the agent processes using this worktree first.".into());
     }
     let conn = store.lock_conn()?;
     remove_with_sessions(
@@ -727,14 +713,13 @@ pub fn git_orchestration_worktree_remove(
     cwd: String,
     path: String,
     store: State<'_, SessionStore>,
-    terminals: State<'_, crate::pty::PtyHost>,
     agents: State<'_, crate::process::HarnessHost>,
 ) -> Result<WorktreeRemoval, String> {
     let root = expand_home(&cwd);
     let path = expand_home(&path);
     let _reservation = crate::worktree_lifecycle::reserve_removal(&path)?;
-    if terminals.has_working_dir(&path) || agents.has_working_dir(&path) {
-        return Err("Close the terminals and agent processes using this worktree first.".into());
+    if agents.has_working_dir(&path) {
+        return Err("Close the agent processes using this worktree first.".into());
     }
     let tree = removal_target(&root, &path)?;
     let branch = tree.branch.clone();
@@ -954,17 +939,14 @@ mod tests {
         let tree = create(&root, "feature", "main", false).unwrap();
         let path = Path::new(&tree.path);
         std::fs::write(path.join("keep-me"), "local changes").unwrap();
-        assert!(check_removal(&root, path, true, true)
-            .unwrap_err()
-            .contains("terminals"));
-        assert!(check_removal(&root, path, false, false).is_err());
-        check_removal(&root, path, true, false).unwrap();
+        assert!(check_removal(&root, path, false).is_err());
+        check_removal(&root, path, true).unwrap();
         assert!(path.join("keep-me").exists());
         assert_eq!(list(&root).unwrap().len(), 2);
-        assert!(check_removal(&root, &root, true, false).is_err());
-        assert!(check_removal(&root, &repo.0, true, false).is_err());
+        assert!(check_removal(&root, &root, true).is_err());
+        assert!(check_removal(&root, &repo.0, true).is_err());
         git_checked(&root, &["worktree", "lock", &tree.path]).unwrap();
-        assert!(check_removal(&root, path, true, false)
+        assert!(check_removal(&root, path, true)
             .unwrap_err()
             .contains("locked"));
         assert!(path.join("keep-me").exists());

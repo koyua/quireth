@@ -63,10 +63,6 @@ impl Drop for Reservation<'_> {
     }
 }
 
-pub(crate) fn reserve_spawn(path: &Path) -> Result<Reservation<'static>, String> {
-    LIFECYCLE.reserve(path, false)
-}
-
 pub(crate) fn reserve_removal(path: &Path) -> Result<Reservation<'static>, String> {
     LIFECYCLE.reserve(path, true)
 }

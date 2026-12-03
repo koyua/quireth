@@ -11,6 +11,7 @@ impl WindowTransferState {
 }
 
 #[tauri::command]
+#[allow(dead_code)]
 pub fn stage_window_transfer(
     state: State<'_, WindowTransferState>,
     payload: String,

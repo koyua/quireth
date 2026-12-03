@@ -18,7 +18,6 @@ static WINDOW_COUNTER: AtomicU32 = AtomicU32::new(1);
 /// paths that bring workspace windows back.
 pub const QUICK_COMPOSER_LABEL: &str = "quick-composer";
 pub const QUICK_COMPOSER_GIT_LABEL: &str = "quick-composer-git";
-pub const MONO_CHAT_PREFIX: &str = "mono-chat-";
 static ALLOW_EXIT: AtomicBool = AtomicBool::new(false);
 
 const QUIT_POLL: &str = "quit_poll";
@@ -101,13 +100,6 @@ pub fn open_session_window(app: &AppHandle, reveal: bool) -> Result<WebviewWindo
             .build()
             .map_err(|err| err.to_string())
     };
-    #[cfg(target_os = "macos")]
-    let window = if reveal {
-        build()?
-    } else {
-        crate::macos_background::without_activation(build)?
-    };
-    #[cfg(not(target_os = "macos"))]
     let window = build()?;
 
     #[cfg(target_os = "macos")]
@@ -155,12 +147,7 @@ pub fn set_window_glass_enabled(
         if enabled {
             // The floating panel's native layer owns its rounded fill. A
             // nonzero under-page background would add a square surface below it.
-            let alpha = if window.label().starts_with(MONO_CHAT_PREFIX) {
-                0
-            } else {
-                3
-            };
-            let _ = window.set_background_color(Some(Color(0, 0, 0, alpha)));
+            let _ = window.set_background_color(Some(Color(0, 0, 0, 3)));
             return crate::macos::enable_glass(&window, background, opacity);
         } else {
             crate::macos::disable_glass(&window, background.r, background.g, background.b);
@@ -211,10 +198,7 @@ pub fn destroy_window(window: WebviewWindow) -> Result<(), String> {
 }
 
 pub fn is_workspace_window(label: &str) -> bool {
-    label != QUICK_COMPOSER_LABEL
-        && label != QUICK_COMPOSER_GIT_LABEL
-        && label != "mono-chat"
-        && !label.starts_with(MONO_CHAT_PREFIX)
+    label != QUICK_COMPOSER_LABEL && label != QUICK_COMPOSER_GIT_LABEL
 }
 
 /// Every workspace window, sorted by label.
@@ -611,12 +595,6 @@ pub fn confirm_quit(app: AppHandle) {
     for window in workspace_windows(&app) {
         let _ = window.show();
     }
-    // Belt and braces. `RunEvent::Exit` reaps too, and it also runs before the
-    // process is gone, but a macOS terminate that skips the run loop would not
-    // reach it — and `kill_all`'s SIGKILL wait only works while we're alive.
-    if let Some(host) = app.try_state::<crate::pty::PtyHost>() {
-        host.kill_all();
-    }
     app.exit(0);
 }
 
@@ -628,8 +606,6 @@ mod tests {
     fn floating_mono_windows_are_excluded_from_workspace_lifecycle() {
         assert!(is_workspace_window("main"));
         assert!(is_workspace_window("session-123"));
-        assert!(!is_workspace_window("mono-chat-first"));
-        assert!(!is_workspace_window("mono-chat-second"));
         assert!(!is_workspace_window(QUICK_COMPOSER_LABEL));
         assert!(!is_workspace_window(QUICK_COMPOSER_GIT_LABEL));
     }

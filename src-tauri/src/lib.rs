@@ -1,29 +1,20 @@
 use tauri::Manager;
 
 mod artifacts;
-mod automations;
 mod background_work;
-#[cfg(target_os = "macos")]
-mod chat;
 mod chat_background;
-mod checkpoint;
 mod control;
 pub mod control_cli;
 mod cursor_store;
 mod devin_usage;
 mod external_editor;
 mod fs;
-mod gitlab;
 mod inbox_media;
-mod jira;
 mod jsonc;
 mod linear;
 mod link_preview;
 #[cfg(target_os = "macos")]
 mod macos;
-#[cfg(target_os = "macos")]
-mod macos_background;
-mod mcp;
 mod menu;
 mod model_keys;
 mod mono;
@@ -34,14 +25,12 @@ mod pasteboard;
 mod pdf_parse;
 mod process;
 mod project_logo;
-mod pty;
 #[cfg(target_os = "macos")]
 mod quick_composer;
 mod rate_limits;
 mod reminders;
 mod search;
 mod session_store;
-mod skills;
 
 mod tool_detail;
 #[cfg(target_os = "macos")]
@@ -263,20 +252,17 @@ pub fn run() {
             artifacts::serve_html(ctx.app_handle(), &request)
         })
         .manage(process::HarnessHost::new())
-        .manage(pty::PtyHost::new())
         .manage(window_transfer::WindowTransferState::new())
         .setup(|app| {
             session_store::init(app.handle())?;
             control::init(app.handle())?;
             reminders::init(app.handle());
-            checkpoint::init(app.handle())?;
             menu::install(app.handle())?;
             #[cfg(target_os = "windows")]
             tray::install(app.handle())?;
             #[cfg(target_os = "macos")]
             {
                 quick_composer::init(app.handle())?;
-                chat::init(app.handle())?;
                 macos::install_dock_menu(app.handle());
                 if let Some(window) = app.get_webview_window("main") {
                     macos::install(&window);
@@ -295,12 +281,6 @@ pub fn run() {
             menu::dispatch(app, event.id().as_ref());
         })
         .invoke_handler(tauri::generate_handler![
-            pty::pty_spawn,
-            pty::pty_write,
-            pty::pty_resize,
-            pty::pty_status,
-            pty::pty_kill,
-            pty::pty_kill_all,
             pdf_parse::parse_pdf,
             model_keys::model_key_set,
             model_keys::model_key_has,
@@ -330,15 +310,6 @@ pub fn run() {
             reminders::reminder_take_open,
             reminders::reminder_register_window,
             reminders::reminder_open,
-            automations::automations_list,
-            automations::automations_upsert,
-            automations::automations_delete,
-            automations::automation_runs_list,
-            automations::automation_runs_recover,
-            automations::automation_run_now,
-            automations::automations_claim_due,
-            automations::automations_claim_event,
-            automations::automation_run_update,
             external_editor::list_external_editors,
             external_editor::open_in_external_editor,
             fs::resolve_project_location,
@@ -384,15 +355,6 @@ pub fn run() {
             fs::git_github_pr_checks,
             fs::git_github_check_details,
             inbox_media::fetch_inbox_media,
-            gitlab::gitlab_status,
-            gitlab::gitlab_set_config,
-            gitlab::gitlab_repo,
-            gitlab::gitlab_list_work_items,
-            gitlab::gitlab_list_todos,
-            gitlab::gitlab_work_item_details,
-            gitlab::gitlab_work_item_thread,
-            gitlab::gitlab_work_item_comment,
-            gitlab::gitlab_mr_diff,
             linear::linear_status,
             linear::linear_set_token,
             linear::linear_list_teams,
@@ -400,13 +362,6 @@ pub fn run() {
             linear::linear_issue_details,
             linear::linear_issue_thread,
             linear::linear_issue_comment,
-            jira::jira_status,
-            jira::jira_set_config,
-            jira::jira_list_projects,
-            jira::jira_list_issues,
-            jira::jira_issue_details,
-            jira::jira_issue_thread,
-            jira::jira_issue_comment,
             link_preview::fetch_link_preview,
             fs::git_branches,
             fs::git_checkout,
@@ -447,13 +402,10 @@ pub fn run() {
             fs::omp_active_assistant_texts,
             fs::claude_shell_commands,
             fs::write_text_file,
-            skills::list_skills,
             search::search_project,
             search::cancel_project_search,
             cursor_store::cursor_tool_calls,
             cursor_store::cursor_subagent_runs,
-            mcp::mcp_discover,
-            mcp::mcp_add,
             process::claude_mcp_list,
             process::claude_mcp_add,
             process::claude_mcp_remove,
@@ -461,12 +413,6 @@ pub fn run() {
             rate_limits::fetch_claude_usage,
             rate_limits::fetch_opencode_go_usage,
             devin_usage::fetch_devin_usage,
-            pty::pty_spawn,
-            pty::pty_write,
-            pty::pty_resize,
-            pty::pty_status,
-            pty::pty_kill,
-            pty::pty_kill_all,
             session_store::session_upsert,
             session_store::session_list_by_project,
             session_store::session_rebase_project,
@@ -501,18 +447,6 @@ pub fn run() {
             mono::mono_load,
             mono::mono_read,
             mono::mono_save,
-            checkpoint::session_checkpoint_ensure,
-            checkpoint::session_checkpoint_begin_turn,
-            checkpoint::session_checkpoint_finish_turn,
-            checkpoint::session_checkpoint_prepare,
-            checkpoint::session_checkpoint_capture,
-            checkpoint::session_checkpoint_status,
-            checkpoint::session_checkpoint_apply,
-            checkpoint::session_checkpoint_cleanup_safe,
-            checkpoint::session_checkpoint_forget,
-            checkpoint::session_checkpoint_file_diff,
-            checkpoint::session_checkpoint_undo,
-            checkpoint::session_checkpoint_keep,
             set_traffic_lights_visible,
             set_window_background_blur,
             set_dock_badge,
@@ -555,27 +489,16 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             quick_composer::git_popup::quick_composer_dismiss,
             #[cfg(target_os = "macos")]
-            chat::chat_sync,
             #[cfg(target_os = "macos")]
-            chat::chat_publish,
             #[cfg(target_os = "macos")]
-            chat::chat_state,
             #[cfg(target_os = "macos")]
-            chat::chat_ready,
             #[cfg(target_os = "macos")]
-            chat::chat_action,
             #[cfg(target_os = "macos")]
-            chat::chat_take,
             #[cfg(target_os = "macos")]
-            chat::chat_accept,
             #[cfg(target_os = "macos")]
-            chat::chat_reply,
             #[cfg(target_os = "macos")]
-            chat::chat_keep_alive,
             #[cfg(target_os = "macos")]
-            chat::chat_switch,
             #[cfg(target_os = "macos")]
-            chat::mono_menu_bar_set_visible,
             window_transfer::stage_window_transfer,
             window_transfer::take_window_transfer,
             chat_background::save_chat_background,
@@ -617,15 +540,7 @@ pub fn run() {
             ..
         } => {
             window::forget_quit_window(handle, &label);
-            let other_window = window::workspace_windows(handle)
-                .iter()
-                .any(|window| window.label() != label);
             control::window_closed(handle, &label);
-            #[cfg(target_os = "macos")]
-            chat::window_closed(handle, &label);
-            if !other_window {
-                reap_children(handle);
-            }
         }
         tauri::RunEvent::ExitRequested { api, code, .. } => {
             if window::allow_exit() {
@@ -640,17 +555,9 @@ pub fn run() {
             }
             window::request_quit(handle);
         }
-        tauri::RunEvent::Exit => {
-            reap_children(handle);
-        }
+        tauri::RunEvent::Exit => {}
         _ => {}
     });
-}
-
-fn reap_children(handle: &tauri::AppHandle) {
-    if let Some(host) = handle.try_state::<pty::PtyHost>() {
-        host.kill_all();
-    }
 }
 
 #[cfg(test)]
