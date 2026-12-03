@@ -1,6 +1,6 @@
 # quireth — handoff
 
-Written at `9401062`, 2026-12-03. Repo: `Kuureki/quireth` (private), branch **`master`**.
+Written at `aa9c984`, 2026-12-03. Repo: `Kuureki/quireth` (private), branch **`master`**.
 
 ---
 
@@ -21,11 +21,11 @@ MonoCode's agent IDE is gone; its design tokens and 19 `shared/ui` primitives su
 | Check | Result |
 |---|---|
 | `npx tsc --noEmit` | **0 errors** (strict, noUnusedLocals/Parameters) |
-| `npx vitest run` | **886 passing**, 80 files; 3 live tests skipped without credentials |
+| `npx vitest run` | **426 passing**, 52 files; 3 live tests skipped without credentials |
 | `npx vite build` | green |
-| `cargo fmt --check` / `cargo clippy -- -D warnings` / `cargo test` | green, **375 Rust tests** |
+| `cargo fmt --check` / `cargo clippy -- -D warnings` / `cargo test` | green, **7 Rust tests** |
 | `npx tauri build --bundles deb,appimage` | green |
-| Linux artifacts | `quireth_0.1.0_amd64.deb` (15 MB), `quireth_0.1.0_amd64.AppImage` (86 MB) |
+| Linux artifacts | `quireth_0.1.0_amd64.deb` (8.8 MB), `quireth_0.1.0_amd64.AppImage` (81 MB) |
 | Live proof | OpenAI-compatible text **and a real tool round trip**, plus Anthropic Messages text + usage, against real endpoints |
 
 Version is **0.1.0** in `package.json`, `package-lock.json`, `tauri.conf.json` and the Cargo
@@ -65,7 +65,8 @@ src/features/
   settings/model|ui           provider catalog view, ModelSetup, ConnectionStatus, useModelConnection
   agent/model                 composeTurn, persona, store
   index/model                 rank (RRF), MiniSearch
-src-tauri/src/               pdf_parse.rs, model_keys.rs, process.rs, fs.rs, session_store.rs
+src-tauri/src/               lib.rs, window.rs, menu.rs, macos.rs, windows.rs, tray.rs,
+                              pdf_parse.rs, model_keys.rs
 ```
 
 **Data flow:** PDF → `parse_pdf` (Rust, pdf-inspector ~3.1 s per 15 pages) → outline →
@@ -111,12 +112,7 @@ Fuller reasoning in `docs/04-decisions-log.md`.
    the chat screen still has no stop button and the lesson screen no retry.
 4. **Regenerate a lesson.** `library.clearLesson` exists; no screen offers it. The prompt and
    schema are stable enough to regenerate one section at a time.
-5. **Delete what is still registered but never shown** — `linear.rs`, `devin_usage.rs`,
-   `rate_limits.rs`, `notes.rs`, `artifacts.rs`, `reminders.rs`, `mono.rs` /
-   `mono_transcript.rs`, `session_store.rs`, `quick_composer`, `control`, `worktrees`
-   and most of `fs.rs`'s git and GitHub commands. The quireth screen calls seven
-   commands: `parse_pdf`, the four `model_key_*`, and two window-glass setters.
-6. **Lesson history, not just the latest.** One row per course means regenerating replaces
+5. **Lesson history, not just the latest.** One row per course means regenerating replaces
    the last lesson silently.
 
 ---
@@ -136,14 +132,9 @@ Fuller reasoning in `docs/04-decisions-log.md`.
   words; the catalog is not fetched.
 - **No Claude/ChatGPT plan sign-in.** Anthropic allows a Claude plan only inside Claude Code;
   a ChatGPT plan is not an API key. A subscriber brings a key.
-- **Dead Rust that compiles**: `linear.rs` (0.9k), `devin_usage.rs` (0.4k),
-  `rate_limits.rs` (0.9k), `notes.rs` (1.1k), `artifacts.rs` (0.5k), `reminders.rs`
-  (0.6k), `mono.rs`/`mono_transcript.rs` (1.2k), `session_store.rs` (3.8k),
-  `quick_composer` (1.4k), `control` (0.8k), `worktrees` (1.2k), and most of `fs.rs`
-  (9.7k). `process.rs` is the surviving slice of the old harness: PATH, provider account
-  dirs, the Claude MCP commands, and a `HarnessHost` marker with no children.
-- **The fork's settings entries** (`features/settings/model/settings.ts`, `mcp.ts`) still exist
-  and are not mounted by the quireth shell. They compile; they describe screens that are gone.
+- **The frontend tree is now the reachable one.** The only files `main.tsx` does not reach are
+  test helpers and the background worker (loaded by URL). The remaining Rust modules are the
+  shell, window, menu, tray, macOS chrome, parser and keychain; the MonoCode-only set is gone.
 - **`docs/03-prune-list.md` is historical.** It describes the MonoCode fork, not the current
   tree. `docs/02-stack.md` has been updated for the model layer.
 
