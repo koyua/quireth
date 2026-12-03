@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
+### Changed
+
+- The tutor prompt now names its four read-only tools, fixes the citation form,
+  defends against instructions embedded in a PDF, and treats professional
+  papers generally rather than only Indian papers.
+- Follow-up questions carry the completed conversation.
+- The README is the public landing page; the repo has public releases.
+
 ## [0.1.0] - 2026-12-02
 
 The first quireth build. Forked for its shell and design tokens; the agent IDE

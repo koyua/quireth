@@ -6,7 +6,7 @@ Written at `aa9c984`, 2026-12-03. Repo: `koyua/quireth` (public), branch **`main
 
 ## What quireth is
 
-A desktop study tool for Indian professional exams (CA / CS / CMA / CFA). It reads the
+A desktop study tool for professional papers (CA / CS / CMA / CFA, and any exam with a textbook). It reads the
 learner's own PDFs and turns them into short lessons with inline glossed terms, data-filled
 figures, KaTeX, page citations, and graded blank-page practice. BYO content, BYO inference.
 Distributed as a tool: no domain, no brand system, desktop only.
@@ -21,14 +21,14 @@ The fork's agent IDE is gone; its design tokens and 19 `shared/ui` primitives su
 | Check | Result |
 |---|---|
 | `npx tsc --noEmit` | **0 errors** (strict, noUnusedLocals/Parameters) |
-| `npx vitest run` | **428 passing**, 52 files; 3 live tests skipped without credentials |
+| `npx vitest run` | **431 passing**, 52 files; 3 live tests skipped without credentials |
 | `npx vite build` | green |
 | `cargo fmt --check` / `cargo clippy -- -D warnings` / `cargo test` | green, **7 Rust tests** |
 | `npx tauri build --bundles deb,appimage` | green |
 | Linux artifacts | `quireth_0.1.0_amd64.deb` (8.8 MB), `quireth_0.1.0_amd64.AppImage` (81 MB) |
 | Live proof | OpenAI-compatible text **and a real tool round trip**, plus Anthropic Messages text + usage, against real endpoints |
 
-Version is **0.1.0** in `package.json`, `package-lock.json`, `tauri.conf.json` and the Cargo
+Version is **0.1.1** in `package.json`, `package-lock.json`, `tauri.conf.json` and the Cargo
 workspace. `npm run set-version` half-fails on the lockfile — set all four by hand.
 
 **Target directory is the repo root**, not `src-tauri/` — `Cargo.toml` is a workspace. All

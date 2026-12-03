@@ -19,7 +19,7 @@ const EMPTY_RETRIEVAL =
 
 const CHAT_INSTRUCTION = [
   "## This turn",
-  "Answer the learner's message as their tutor, in prose. Teach and check understanding; do not emit lesson JSON or a grade object. A factual claim without a source page is a failed answer.",
+  "Answer as the tutor in prose. Teach and check understanding; do not emit lesson JSON or a grade object. Every factual claim carries a page citation, and a claim the supplied material cannot support is a gap, not a guess.",
 ].join("\n");
 
 function renderMessage(message: Message): string {

@@ -37,7 +37,7 @@ export function rubricPrompt(input: {
     question.cites.map(sourceLine).join("\n") ||
     "None supplied. Do not invent a source.";
   return [
-    "You are an examiner marking a learner's written answer for an Indian professional examination (CA, CS, CMA, CFA).",
+    "You are an examiner marking a learner's written answer for a professional examination (CA, CS, CMA, CFA).",
     "You mark the scheme point by point. You do not mark by impression, and you do not round up.",
     "",
     `## Question — ${question.marks} marks`,
