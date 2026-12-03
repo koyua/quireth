@@ -29,7 +29,7 @@ use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use objc2::rc::Retained;
-use objc2::runtime::{Bool, NSObject};
+use objc2::runtime::NSObject;
 use objc2::{
     define_class, msg_send, sel, AnyThread, DefinedClass, MainThreadMarker, MainThreadOnly,
 };
@@ -219,7 +219,7 @@ fn set_launch_background(window: &WebviewWindow, r: u8, g: u8, b: u8) {
     );
 }
 
-fn set_native_background(window: &WebviewWindow, native: &NSWindow, color: &NSColor) {
+fn set_native_background(_window: &WebviewWindow, native: &NSWindow, color: &NSColor) {
     if let Some(tint) = native.contentView().and_then(|content| {
         content.subviews().iter().find(|view| {
             view.identifier().as_deref() == Some(&NSString::from_str(GLASS_TINT_ID))
