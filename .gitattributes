@@ -1,0 +1,4 @@
+# Shell scripts are also embedded in the desktop app and sent to Unix hosts.
+*.sh text eol=lf
+
+# Signature verification requires identical package bytes on every platform.
