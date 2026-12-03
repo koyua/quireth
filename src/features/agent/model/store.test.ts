@@ -98,13 +98,13 @@ describe("agent store", () => {
   });
 
   it("ignores invalid patches and falls back field by field", () => {
-    store.savePedagogy({ style: "socratic", examTarget: "  CFA Level I  " });
+    store.savePedagogy({ style: "socratic", examTarget: "  Semester 4 finals  " });
     const invalid = store.savePedagogy({
       style: "lecture" as Pedagogy["style"],
       examTarget: "   ",
     });
     expect(invalid.style).toBe("socratic");
-    expect(invalid.examTarget).toBe("CFA Level I");
+    expect(invalid.examTarget).toBe("Semester 4 finals");
 
     localStorage.setItem(
       PEDAGOGY_KEY,

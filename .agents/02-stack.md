@@ -27,7 +27,7 @@ this is a library, not their API; no document leaves the machine.
 It replaces pdf.js for three reasons, and the third is the big one:
 
 1. **Position-aware extraction with font info and X/Y**, plus multi-column
-   reading order, RTL, and CID/ToUnicode handling — Indian textbook PDFs
+   reading order, RTL, and CID/ToUnicode handling — textbook PDFs
    routinely use Identity-H fonts with broken encodings, and pdf.js gives you
    mojibake where this decodes the CMap.
 2. **Scanned vs text classification in 10–50ms** with a confidence score and

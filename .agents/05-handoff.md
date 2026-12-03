@@ -6,7 +6,7 @@ Written at `aa9c984`, 2026-12-03. Repo: `koyua/quireth` (public), branch **`main
 
 ## What quireth is
 
-A desktop study tool for professional papers (CA / CS / CMA / CFA, and any exam with a textbook). It reads the
+A desktop study app that turns the learner's own PDFs into cited lessons, practice and revision. It reads the
 learner's own PDFs and turns them into short lessons with inline glossed terms, data-filled
 figures, KaTeX, page citations, and graded blank-page practice. BYO content, BYO inference.
 Distributed as a tool: no domain, no brand system, desktop only.
@@ -28,7 +28,7 @@ The fork's agent IDE is gone; its design tokens and 19 `shared/ui` primitives su
 | Linux artifacts | `quireth_0.1.0_amd64.deb` (8.8 MB), `quireth_0.1.0_amd64.AppImage` (81 MB) |
 | Live proof | OpenAI-compatible text **and a real tool round trip**, plus Anthropic Messages text + usage, against real endpoints |
 
-Version is **0.1.1** in `package.json`, `package-lock.json`, `tauri.conf.json` and the Cargo
+Version is **0.1.2** in `package.json`, `package-lock.json`, `tauri.conf.json` and the Cargo
 workspace. `npm run set-version` half-fails on the lockfile — set all four by hand.
 
 **Target directory is the repo root**, not `src-tauri/` — `Cargo.toml` is a workspace. All

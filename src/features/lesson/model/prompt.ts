@@ -44,10 +44,10 @@ export function lessonPrompt(input: LessonPromptInput): string {
     .join("\n");
 
   return [
-    "Write one quireth lesson: a short, source-grounded reading for a professional exam.",
+    "Write one quireth lesson: a short, source-grounded reading for a study session.",
     "",
     `Subject: ${input.subject}`,
-    `Exam: ${input.examTarget}`,
+    `Target: ${input.examTarget}`,
     `Topic: ${input.topic}`,
     `Reading time: about ${minutes} minutes`,
     "",

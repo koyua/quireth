@@ -36,7 +36,7 @@ function lessonWith(
     id: "lesson-1",
     title: "Standard costing",
     subject: "Costing",
-    examTarget: "CA Intermediate",
+    examTarget: "Semester 4 finals",
     estimatedMinutes: 8,
     sections: [
       {

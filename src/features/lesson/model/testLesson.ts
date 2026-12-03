@@ -9,7 +9,7 @@ export function validLesson(): Lesson {
     id: "lesson-tvm-01",
     title: "Time value of money",
     subject: "Financial Management",
-    examTarget: "CA Intermediate",
+    examTarget: "Semester 4 finals",
     estimatedMinutes: 9,
     sections: [
       {

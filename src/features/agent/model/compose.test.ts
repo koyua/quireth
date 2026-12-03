@@ -12,7 +12,7 @@ const pedagogy: Pedagogy = {
   style: "socratic",
   strictness: "strict",
   language: "en",
-  examTarget: "CA Intermediate",
+  examTarget: "Semester 4 finals",
 };
 
 const LESSON_CONTRACT = '{"title":"lesson-contract-sentinel"}';
