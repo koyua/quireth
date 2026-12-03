@@ -1,95 +1,131 @@
-# <img src="public/quireth.png" width="72" alt="quireth"> quireth
+<h1 align="center">quireth</h1>
 
-[![CI](https://github.com/koyua/quireth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/koyua/quireth/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Status: 0.1.0 preview](https://img.shields.io/badge/status-0.1.0%20preview-black.svg)](#status)
+<p align="center">
+  <img src="public/quireth.png" width="86" alt="quireth" />
+</p>
 
-A desktop study tool for Indian professional exams — CA, CS, CMA, CFA.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.herokuapp.com?font=Fira+Code&pause=1000&color=F7F7F7&center=true&vCenter=true&width=560&lines=Your+textbook%2C+turned+into+a+lesson.;Your+lesson%2C+turned+into+marks.;Bring+your+own+pages.+Bring+your+own+key." />
+    <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&pause=1000&color=1C1C1C&center=true&vCenter=true&width=560&lines=Your+textbook%2C+turned+into+a+lesson.;Your+lesson%2C+turned+into+marks.;Bring+your+own+pages.+Bring+your+own+key." alt="Your textbook, turned into a lesson." />
+  </picture>
+</p>
 
-You bring the material and your own model access. quireth turns a chapter of
-*your* textbook into a lesson, and marks your written answers the way an
-examiner would.
+<p align="center">
+  <sub>A desktop study tool for professional papers — CA, CS, CMA, CFA, and any exam with a textbook.</sub>
+</p>
 
-## What it does
+<p align="center">
+  <a href="https://github.com/koyua/quireth/releases/latest"><img src="https://img.shields.io/badge/Download_latest-101010?style=for-the-badge&logo=github&logoColor=white" alt="Download the latest release" /></a>
+  <a href="https://github.com/koyua/quireth/actions/workflows/ci.yml"><img src="https://github.com/koyua/quireth/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-101010?style=for-the-badge" alt="MIT" /></a>
+</p>
 
-**Teaches from your pages, not from the internet.** Drop a PDF in. quireth
-extracts the text with its position and font size, works out the outline, and
-chunks the chapter along its own structure. Every factual block in a generated
-lesson carries a page citation back into your book, so you can check it.
+<p align="center">
+  <img src="https://img.shields.io/badge/Tauri-101010?style=for-the-badge&logo=tauri&logoColor=white" />
+  <img src="https://img.shields.io/badge/React-101010?style=for-the-badge&logo=react&logoColor=white" />
+  <img src="https://img.shields.io/badge/TypeScript-101010?style=for-the-badge&logo=typescript&logoColor=white" />
+  <img src="https://img.shields.io/badge/Rust-101010?style=for-the-badge&logo=rust&logoColor=white" />
+  <br />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-101010?style=for-the-badge&logo=tailwind-css&logoColor=white" />
+  <img src="https://img.shields.io/badge/Vite-101010?style=for-the-badge&logo=vite&logoColor=white" />
+  <img src="https://img.shields.io/badge/KaTeX-101010?style=for-the-badge&logo=katex&logoColor=white" />
+  <img src="https://img.shields.io/badge/Vitest-101010?style=for-the-badge&logo=vitest&logoColor=white" />
+</p>
 
-**Renders a lesson, not a chat log.** Lessons are typed documents — prose,
-tables, formulas, glossed terms, and fourteen kinds of figure, from waterfalls
-to T-accounts. They are searchable, diffable and testable without a browser.
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=koyua&repo=quireth&show_owner=true&hide_border=true&bg_color=101010&title_color=ffffff&text_color=ffffff&icon_color=ffffff" height="120" alt="quireth repository card" />
+</p>
 
-**Marks you strictly.** A blank-page answer is graded point by point against a
-marking scheme. A point is awarded only when you actually made it. The marker is
-told to be strict, because a friendly marker costs you marks in the exam.
+<hr />
 
-**Schedules the revision.** Graded attempts feed an FSRS queue, so what you got
-wrong comes back sooner.
-
-## What it does not do
-
-- No account, no sync, no telemetry. Your PDFs stay where they are on disk.
-- No bundled model and no inference bill on us. You paste an API key from a
-  provider you already pay: OpenAI, Anthropic, Google, or a gateway that
-  fronts them. The key goes into your OS keychain, not into a quireth account.
-- No Claude Pro/Max subscription. Anthropic permits plan sign-in only inside
-  Claude Code; use an Anthropic API key. The same goes for ChatGPT plans.
-- No image models. A lesson is text, formulas and vector figures.
-
-## How it is put together
+<h3 align="center">What it does</h3>
 
 | | |
 |---|---|
-| Shell | Tauri 2 · Vite 7 · React 19 · TypeScript 5.8 |
-| Design | Tailwind v4 `@theme` tokens, glass and background effects inherited from the shell it was forked from |
-| Model | three wire protocols — OpenAI Chat Completions, Anthropic Messages, Gemini — behind one adapter interface; keys in the OS keychain |
-| Agent | a bounded tool loop over four read-only course tools: list, search, read page, read section |
-| Parsing | `parse_pdf` (Rust, `pdf-inspector`) in the packaged app; `pdfjs-dist` for the browser dev build |
-| Retrieval | BM25 + identifier pinning, merged by reciprocal rank fusion. No vectors. |
-| Lesson | `zod` schema → validated document model → renderer with KaTeX |
-| Practice | examiner-strict rubric marking · `ts-fsrs` scheduling |
-| Storage | IndexedDB for courses, derived text, lessons and practice state. PDFs are never moved or copied. |
+| **Reads your book** | Drop in the PDFs you already study from. quireth extracts positioned text, finds the outline and chunks along the chapter's own structure. The file never leaves your disk. |
+| **Builds a lesson, not a chat log** | Lessons are typed documents: prose, lists, tables, formulas, glossed terms, callouts, checks and fourteen kinds of figure. Every factual block carries the page it came from. |
+| **Marks like an examiner** | A blank-page answer is graded point by point against a scheme. A point is earned only when it is stated; a synonym is not a mark. |
+| **Schedules the revision** | Graded attempts feed an FSRS queue, so what you got wrong comes back first. Lessons and practice survive a restart. |
 
-## Running it
+<p align="center"><sub>CA, CS, CMA and CFA are the papers this was built against. Nothing in the pipeline knows the exam's name — if it has a textbook, a syllabus and a marking scheme, it is in scope.</sub></p>
+
+<h3 align="center">How it works</h3>
+
+```text
+PDF
+ └─ parse_pdf ─ outline ─ chunks ─ BM25 + identifier pinning
+      └─ retrieved pages ─ tutor ─ four read-only tools
+           └─ lesson (zod) ─ practice (examiner rubric + FSRS)
+```
+
+The tutor talks to the provider you choose through one adapter interface: OpenAI-compatible
+chat completions, Anthropic Messages, or Gemini. It gets four read-only course tools —
+`list_documents`, `search_course`, `read_page`, `read_section` — and a bounded loop.
+Every tool result names a document and page, so a citation always points at something
+that was actually read.
+
+<h3 align="center">Download</h3>
+
+<p align="center">
+  <a href="https://github.com/koyua/quireth/releases/latest"><img src="https://img.shields.io/badge/Windows-101010?style=for-the-badge&logo=windows&logoColor=white" alt="Windows installer" /></a>
+  <a href="https://github.com/koyua/quireth/releases/latest"><img src="https://img.shields.io/badge/Linux_deb-101010?style=for-the-badge&logo=debian&logoColor=white" alt="Debian package" /></a>
+  <a href="https://github.com/koyua/quireth/releases/latest"><img src="https://img.shields.io/badge/Linux_AppImage-101010?style=for-the-badge&logo=linux&logoColor=white" alt="AppImage" /></a>
+  <a href="https://github.com/koyua/quireth/releases/latest"><img src="https://img.shields.io/badge/macOS_from_source-101010?style=for-the-badge&logo=apple&logoColor=white" alt="macOS from source" /></a>
+</p>
+
+Windows is an unsigned NSIS installer, so SmartScreen will warn on first run. Linux ships
+a `.deb` and an AppImage for x86_64; the AppImage uses the host's WebKitGTK. macOS builds
+from source until there is a notarized bundle.
+
+<h3 align="center">Run it</h3>
+
+Requires Node.js 24+, a stable Rust toolchain, and the platform webview toolchain — on
+Debian or Ubuntu that is `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`,
+`libayatana-appindicator3-dev` and `patchelf`.
 
 ```bash
+git clone https://github.com/koyua/quireth.git
+cd quireth
 npm install
 npx tauri dev
 ```
 
-Then open **Model** in the sidebar, pick a provider, paste a key, and choose a
-model. The key is checked against the provider's model list and stored by the
-OS; the choice is the only thing quireth remembers for itself.
-
-Building the desktop binary needs the platform webview toolchain — on Debian or
-Ubuntu that is `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`,
-`libayatana-appindicator3-dev` and `patchelf`.
-
-0.1.0 releases carry the Linux deb/AppImage and an unsigned Windows installer.
-macOS builds from source; there is no notarized bundle yet.
+Open **Model** in the sidebar, pick a provider, paste a key. The key is checked against
+the provider's model list and stored in the OS keychain; the choice is the only thing
+quireth remembers for itself. There is no account and no quireth server.
 
 ```bash
 npx tsc --noEmit     # types
-npx vitest run       # tests
+npx vitest run       # 431 tests
 npx vite build       # frontend bundle
 ```
 
-## Status
+<h3 align="center">What it does not do</h3>
 
-The whole path is built and tested — ingest, chunking, retrieval, the lesson
-model and renderer, fourteen figures, the provider-agnostic turn loop with
-course tools, grading, scheduling, and lessons that survive a restart. The
-OpenAI-compatible and Anthropic adapters have been proved against live
-endpoints; the Gemini adapter is proved against its wire fixtures. This is a
-tool, not a product launch: it ships as a binary you run, with no domain and
-no account system behind it.
+- **No account, no sync, no telemetry.** Your PDFs stay where they are on disk.
+- **No bundled model and no inference bill on us.** You paste a key from a provider you
+  already pay. No Claude or ChatGPT plan sign-in — those plans do not expose an API.
+- **No image models.** A lesson is text, formulas and vector figures.
 
-`.agents/01-lesson-schema.md` is the document model. `.agents/02-stack.md` is
-the stack and the rejected alternatives. `.agents/03-prune-list.md` records
-what came out of the fork and why. `.agents/04-decisions-log.md` records the
-decisions that reversed, and what each reversal cost.
+<h3 align="center">Status</h3>
 
-Source and releases: [github.com/koyua/quireth](https://github.com/koyua/quireth).
-MIT licensed; the notices for bundled work are in [NOTICE](NOTICE).
+0.1.1, public preview. The pipeline is built and tested: ingest, chunking, retrieval, the
+lesson model and renderer, fourteen figures, the three provider adapters, examiner marking,
+FSRS scheduling and persistence. Known limits: one lesson per course (regenerating replaces
+it), no stop button on a streaming answer, and the Gemini adapter is proved by fixtures
+rather than a live credential.
+
+<h3 align="center">Docs</h3>
+
+- [Lesson schema](.agents/01-lesson-schema.md) — the document model every lesson validates against.
+- [Stack](.agents/02-stack.md) — the picks and the alternatives they beat.
+- [Prune list](.agents/03-prune-list.md) — what came out of the fork, and why.
+- [Decisions](.agents/04-decisions-log.md) — reversals and what each one cost.
+- [Handoff](.agents/05-handoff.md) — where the work stands.
+
+<hr />
+
+<p align="center">
+  <sub>MIT licensed · <a href="https://github.com/koyua/quireth">source</a> · <a href="https://github.com/koyua/quireth/releases">releases</a> · <a href="NOTICE">third-party notices</a></sub>
+</p>

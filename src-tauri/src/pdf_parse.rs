@@ -39,7 +39,7 @@ pub struct ParsedPdf {
 /// Runs in Rust rather than the webview because `pdf-inspector` reads the
 /// tagged structure tree and the page's drawing operations — the two things a
 /// browser build of a PDF parser cannot reach, and the two things that make
-/// heading levels and tables come out right in an Indian textbook.
+/// heading levels and tables come out right in a textbook.
 #[tauri::command]
 pub async fn parse_pdf(path: String) -> Result<ParsedPdf, String> {
     tauri::async_runtime::spawn_blocking(move || parse_blocking(&path))
