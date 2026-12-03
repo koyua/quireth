@@ -1,6 +1,6 @@
 # quireth — handoff
 
-Written at `5cf9830`, 2026-12-02. Repo: `Kuureki/quireth` (private), branch **`master`**.
+Written at `9401062`, 2026-12-03. Repo: `Kuureki/quireth` (private), branch **`master`**.
 
 ---
 
@@ -111,8 +111,8 @@ Fuller reasoning in `docs/04-decisions-log.md`.
    the chat screen still has no stop button and the lesson screen no retry.
 4. **Regenerate a lesson.** `library.clearLesson` exists; no screen offers it. The prompt and
    schema are stable enough to regenerate one section at a time.
-5. **Delete the remaining dead Rust** — `azure_devops.rs`, `jira.rs`, `gitlab.rs`,
-   `skills.rs`, `automations.rs`, `checkpoint.rs`, `mcp.rs`, and `control`'s unused helpers
+5. **Delete the remaining dead Rust** — `jira.rs`, `gitlab.rs`, `skills.rs`,
+   `automations.rs`, `checkpoint.rs`, `mcp.rs`, and `control`'s unused helpers
    (currently `#[allow(dead_code)]`).
 6. **Lesson history, not just the latest.** One row per course means regenerating replaces
    the last lesson silently.
@@ -134,7 +134,7 @@ Fuller reasoning in `docs/04-decisions-log.md`.
   words; the catalog is not fetched.
 - **No Claude/ChatGPT plan sign-in.** Anthropic allows a Claude plan only inside Claude Code;
   a ChatGPT plan is not an API key. A subscriber brings a key.
-- **Dead Rust that compiles**: `azure_devops.rs` (2.4k), `jira.rs` (1.2k), `gitlab.rs` (1.4k),
+- **Dead Rust that compiles**: `jira.rs` (1.2k), `gitlab.rs` (1.4k),
   `skills.rs` (1.2k), `automations.rs` (1.3k), `checkpoint.rs` (2.2k), `mcp.rs` (1.2k).
   `process.rs` is the surviving slice of the old harness: PATH, process-tree kill, provider
   account dirs, MCP CLI. `HarnessHost` there is a marker with no children.
