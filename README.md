@@ -67,6 +67,9 @@ Building the desktop binary needs the platform webview toolchain — on Debian o
 Ubuntu that is `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`,
 `libayatana-appindicator3-dev` and `patchelf`.
 
+0.1.0 releases carry the Linux deb/AppImage and an unsigned Windows installer.
+macOS builds from source; there is no notarized bundle yet.
+
 ```bash
 npx tsc --noEmit     # types
 npx vitest run       # tests
