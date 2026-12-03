@@ -83,3 +83,6 @@ no account system behind it.
 the stack and the rejected alternatives. `.agents/03-prune-list.md` records
 what came out of the fork and why. `.agents/04-decisions-log.md` records the
 decisions that reversed, and what each reversal cost.
+
+Source and releases: [github.com/Koyua/quireth](https://github.com/Koyua/quireth).
+MIT licensed; the notices for bundled work are in [NOTICE](NOTICE).

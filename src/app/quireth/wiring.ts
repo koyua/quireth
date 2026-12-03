@@ -1,5 +1,8 @@
 import type { GenerateLesson } from "../../features/courses/ui/CourseWorkspace";
-import type { AskRetrieve } from "../../features/courses/ui/AskPane";
+import type {
+  AskRetrieve,
+  AskTurnHistory,
+} from "../../features/courses/ui/AskPane";
 import { citationsFromChunks } from "../../features/courses/ui/citations";
 import { activeCourseId } from "../../features/courses/model/active";
 import { listCourses, listDocs } from "../../features/courses/model/store";
@@ -86,19 +89,27 @@ export const askRetrieve: AskRetrieve = async (question) => {
  * harness reports deltas through a callback while the UI consumes an async
  * iterator, and a single-threaded loop is the simplest honest bridge.
  */
-export async function* askTurn(question: string): AsyncIterable<string> {
+export async function* askTurn(
+  question: string,
+  history: readonly AskTurnHistory[] = [],
+): AsyncIterable<string> {
   const model = requireModel();
   const courseId = activeCourseId();
   const chunks = await gather(question);
   const courses = courseId ? await listCourses() : [];
   const courseName = courses.find((course) => course.id === courseId)?.name ?? "this course";
 
+  const messages = history.flatMap((exchange) => [
+    { role: "user" as const, content: exchange.question },
+    { role: "assistant" as const, content: exchange.answer },
+  ]);
+
   const { system, user } = composeTurn({
     agent: await loadAgent(),
     pedagogy: loadPedagogy(),
     mode: "chat",
     courseName,
-    history: [],
+    history: messages,
     userMessage: question,
     retrievedContext: contextFor(chunks, CONTEXT_BUDGET_CHARS),
   });

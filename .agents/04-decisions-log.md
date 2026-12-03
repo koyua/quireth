@@ -63,7 +63,7 @@ Claude Pro/Max subscribers.
 Z.AI, Qwen, Xiaomi) in fewer lines than OpenCode. Anthropic permits a Claude
 plan sign-in only inside Claude Code, so no CLI-shaped harness can serve a
 Claude subscription — the second harness bought one plan at the cost of a whole
-provider's worth of auth drift. Kuureki's call: do not carry it.
+provider's worth of auth drift. the maintainer's call: do not carry it.
 
 **Cost:** a Claude subscriber cannot use quireth on their plan. They bring an
 Anthropic API key or a different plan.

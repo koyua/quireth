@@ -1,6 +1,6 @@
 # quireth — handoff
 
-Written at `aa9c984`, 2026-12-03. Repo: `Kuureki/quireth` (private), branch **`master`**.
+Written at `aa9c984`, 2026-12-03. Repo: `Koyua/quireth` (public), branch **`master`**.
 
 ---
 
@@ -21,7 +21,7 @@ The fork's agent IDE is gone; its design tokens and 19 `shared/ui` primitives su
 | Check | Result |
 |---|---|
 | `npx tsc --noEmit` | **0 errors** (strict, noUnusedLocals/Parameters) |
-| `npx vitest run` | **426 passing**, 52 files; 3 live tests skipped without credentials |
+| `npx vitest run` | **428 passing**, 52 files; 3 live tests skipped without credentials |
 | `npx vite build` | green |
 | `cargo fmt --check` / `cargo clippy -- -D warnings` / `cargo test` | green, **7 Rust tests** |
 | `npx tauri build --bundles deb,appimage` | green |

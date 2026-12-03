@@ -11,8 +11,30 @@ import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
 import { AskTranscript, type AskTurnRecord } from "./AskTranscript";
 import type { Citation } from "./citations";
 
+/** One completed exchange, in the form the composer can replay. */
+export type AskTurnHistory = {
+  question: string;
+  answer: string;
+};
+
 /** Text deltas. The pane never learns which provider produced them. */
-export type AskTurn = (question: string) => AsyncIterable<string>;
+export type AskTurn = (
+  question: string,
+  history?: readonly AskTurnHistory[],
+) => AsyncIterable<string>;
+
+/**
+ * The transcript up to the question being asked. Only finished answers join
+ * it: a failed or half-streamed turn would teach the tutor a reply it never
+ * gave.
+ */
+export function priorTurns(
+  turns: readonly AskTurnRecord[],
+): AskTurnHistory[] {
+  return turns
+    .filter((turn) => turn.status === "done" && turn.answer.trim().length > 0)
+    .map((turn) => ({ question: turn.question, answer: turn.answer }));
+}
 
 /** Page-level sources for the question, in rank order. */
 export type AskRetrieve = (
@@ -88,6 +110,8 @@ export function AskPane({
       },
     ]);
 
+    const history = priorTurns(turns);
+
     try {
       if (retrieve) {
         try {
@@ -100,7 +124,7 @@ export function AskPane({
         }
       }
 
-      const iterator = runTurn(text)[Symbol.asyncIterator]();
+      const iterator = runTurn(text, history)[Symbol.asyncIterator]();
       activeIterator.current = iterator;
       for (;;) {
         const step = await iterator.next();

@@ -3,9 +3,9 @@ name = "quireth"
 version.workspace = true
 edition.workspace = true
 description = "quireth — bring your own content, bring your own key"
-authors = ["Kuureki"]
-repository = "https://github.com/Kuureki/quireth"
-homepage = "https://github.com/Kuureki/quireth"
+authors = ["Koyua"]
+repository = "https://github.com/Koyua/quireth"
+homepage = "https://github.com/Koyua/quireth"
 license.workspace = true
 
 [lib]

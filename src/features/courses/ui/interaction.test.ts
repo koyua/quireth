@@ -3,7 +3,8 @@ import { act, createElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import type { DocMeta } from "../model/types";
-import { AskPane } from "./AskPane";
+import { AskPane, priorTurns } from "./AskPane";
+import type { AskTurnRecord } from "./AskTranscript";
 import { DocumentList } from "./DocumentList";
 import { EmptyState } from "./EmptyState";
 
@@ -104,6 +105,38 @@ describe("DocumentList", () => {
       'button[aria-label="Remove chapter.pdf"]',
     ) as HTMLButtonElement | null;
     expect(trash?.disabled).toBe(true);
+  });
+});
+
+describe("priorTurns", () => {
+  function turn(overrides: Partial<AskTurnRecord>): AskTurnRecord {
+    return {
+      id: "turn",
+      question: "What is an annuity?",
+      answer: "A series of equal payments.",
+      citations: [],
+      searched: true,
+      status: "done",
+      ...overrides,
+    };
+  }
+
+  it("keeps finished answers in order and drops failed or live turns", () => {
+    const turns = [
+      turn({ id: "1", question: "One?", answer: "First." }),
+      turn({ id: "2", status: "error", answer: "Half an answer." }),
+      turn({ id: "3", status: "streaming", answer: "Still going." }),
+      turn({ id: "4", question: "Two?", answer: "Second." }),
+    ];
+
+    expect(priorTurns(turns)).toEqual([
+      { question: "One?", answer: "First." },
+      { question: "Two?", answer: "Second." },
+    ]);
+  });
+
+  it("ignores an empty answer even when the turn is marked done", () => {
+    expect(priorTurns([turn({ answer: "   " })])).toEqual([]);
   });
 });
 
