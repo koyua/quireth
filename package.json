@@ -1,0 +1,66 @@
+{
+  "name": "quireth",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:stable": "vite --mode stable",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run check:web && npm run check:rust",
+    "check:web": "vitest run && tsc --noEmit",
+    "check:rust": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test",
+    "set-version": "node scripts/bump-version.mjs",
+    "tauri": "tauri",
+    "tauri:stable": "tauri dev --no-watch --config src-tauri/tauri.stable.conf.json",
+    "setup:linux:deb": "bash scripts/install-linux-deps-debian.sh",
+    "setup:linux:fedora": "bash scripts/install-linux-deps-fedora.sh",
+    "build:linux": "tauri build --bundles deb,appimage && bash scripts/repack-appimage.sh",
+    "build:fedora": "tauri build --bundles rpm",
+    "build:windows": "set \"RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-msvc\" && tauri build --bundles nsis"
+  },
+  "dependencies": {
+    "@hugeicons/core-free-icons": "^4.3.0",
+    "@hugeicons/react": "^1.1.10",
+    "@tauri-apps/api": "2.11.1",
+    "@tauri-apps/plugin-dialog": "2.7.2",
+    "@tauri-apps/plugin-opener": "2.5.4",
+    "idb": "^8.0.4",
+    "katex": "^0.19.1",
+    "minisearch": "^7.2.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "ts-fsrs": "^6.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4",
+    "@tauri-apps/cli": "^2",
+    "@types/katex": "^0.16.8",
+    "@types/node": "26.5.0",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.6.0",
+    "happy-dom": "20.14.0",
+    "tailwindcss": "^4",
+    "typescript": "~5.8.3",
+    "vite": "^7.0.4",
+    "vitest": "^3.2.4"
+  },
+  "author": "Koyua",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/koyua/quireth.git"
+  },
+  "homepage": "https://github.com/koyua/quireth",
+  "bugs": {
+    "url": "https://github.com/koyua/quireth/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
