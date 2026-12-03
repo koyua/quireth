@@ -21,7 +21,7 @@ export type Pedagogy = {
   style: PedagogyStyle;
   strictness: PedagogyStrictness;
   language: PedagogyLanguage;
-  /** The paper the learner is actually sitting, e.g. "CA Intermediate". */
+  /** The paper the learner is actually sitting, e.g. "Semester 4 finals". */
   examTarget: string;
 };
 

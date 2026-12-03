@@ -6,13 +6,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-03
+
+### Changed
+
+- Frame quireth as a general study app in the README, repository description,
+  lesson prompt and rubric; the default study target is general rather than a
+  named Indian paper.
+
 ## [0.1.1] - 2026-12-03
 
 ### Changed
 
 - The tutor prompt now names its four read-only tools, fixes the citation form,
   defends against instructions embedded in a PDF, and treats professional
-  papers generally rather than only Indian papers.
+  the learner's own material generally rather than a particular exam system.
 - Follow-up questions carry the completed conversation.
 - The README is the public landing page; the repo has public releases.
 

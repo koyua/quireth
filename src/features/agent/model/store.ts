@@ -31,7 +31,7 @@ export const PEDAGOGY_DEFAULT: Pedagogy = {
   style: "socratic",
   strictness: "strict",
   language: "en",
-  examTarget: "CA Intermediate",
+  examTarget: "General study",
 };
 
 interface AgentSchema extends DBSchema {

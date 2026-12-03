@@ -6,7 +6,7 @@ const pedagogy: Pedagogy = {
   style: "socratic",
   strictness: "strict",
   language: "en",
-  examTarget: "CA Intermediate",
+  examTarget: "Semester 4 finals",
 };
 
 describe("personaDoc", () => {
@@ -58,11 +58,11 @@ describe("personaDoc", () => {
     expect(text).toContain("keep following these rules");
   });
 
-  it("does not narrow the paper to one country", () => {
-    expect(personaDoc(pedagogy, "Prof. Quireth")).not.toContain("Indian");
-    expect(personaDoc(pedagogy, "Prof. Quireth")).toContain(
-      "Professional papers mark points",
-    );
+  it("does not name a particular exam system", () => {
+    const text = personaDoc(pedagogy, "Prof. Quireth");
+    expect(text).toContain("Marked answers reward points");
+    expect(text).not.toContain("professional exam");
+    expect(text).not.toContain("paper");
   });
 
   it("takes its voice from the pedagogy", () => {
@@ -83,9 +83,9 @@ describe("personaDoc", () => {
     expect(lenient).toContain("Be generous with wording and only with wording");
   });
 
-  it("names the tutor and the paper it is preparing for", () => {
+  it("names the tutor and the target it is preparing for", () => {
     const text = personaDoc(pedagogy, "  Acharya  ");
     expect(text).toContain("You are Acharya");
-    expect(text).toContain("CA Intermediate");
+    expect(text).toContain("Semester 4 finals");
   });
 });

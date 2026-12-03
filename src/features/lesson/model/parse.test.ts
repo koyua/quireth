@@ -218,7 +218,7 @@ describe("lessonJsonContract", () => {
   it("composes a prompt carrying the sources and the contract", () => {
     const prompt = lessonPrompt({
       subject: "Financial Reporting",
-      examTarget: "CA Intermediate",
+      examTarget: "Semester 4 finals",
       topic: "Lease classification",
       sources: [
         {

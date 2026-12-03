@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <sub>A desktop study tool for professional papers — CA, CS, CMA, CFA, and any exam with a textbook.</sub>
+  <sub>A desktop study app for your own material: cited lessons, blank-page practice, and a revision queue.</sub>
 </p>
 
 <p align="center">
@@ -48,7 +48,7 @@
 | **Marks like an examiner** | A blank-page answer is graded point by point against a scheme. A point is earned only when it is stated; a synonym is not a mark. |
 | **Schedules the revision** | Graded attempts feed an FSRS queue, so what you got wrong comes back first. Lessons and practice survive a restart. |
 
-<p align="center"><sub>CA, CS, CMA and CFA are the papers this was built against. Nothing in the pipeline knows the exam's name — if it has a textbook, a syllabus and a marking scheme, it is in scope.</sub></p>
+<p align="center"><sub>Anything with a text and something to check your answers against is in scope — a semester paper, a certification, or a subject you are learning for yourself.</sub></p>
 
 <h3 align="center">How it works</h3>
 
@@ -110,7 +110,7 @@ npx vite build       # frontend bundle
 
 <h3 align="center">Status</h3>
 
-0.1.1, public preview. The pipeline is built and tested: ingest, chunking, retrieval, the
+0.1.2, public preview. The pipeline is built and tested: ingest, chunking, retrieval, the
 lesson model and renderer, fourteen figures, the three provider adapters, examiner marking,
 FSRS scheduling and persistence. Known limits: one lesson per course (regenerating replaces
 it), no stop button on a streaming answer, and the Gemini adapter is proved by fixtures

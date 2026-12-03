@@ -3,7 +3,7 @@ import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
 import { FIELD } from "./styles";
 
 /**
- * Two fields, because a course needs a name and an exam target. It stays open
+ * Two fields, because a course needs a name and a study target. It stays open
  * and keeps its values if creation fails; the error is shown by the workspace
  * above the form.
  */
@@ -54,8 +54,8 @@ export function NewCourseForm({
             <input
               value={examTarget}
               onChange={(event) => setExamTarget(event.target.value)}
-              placeholder="Exam target — e.g. CA Intermediate"
-              aria-label="Exam target"
+              placeholder="What are you working towards? — e.g. Semester 4 finals"
+              aria-label="Study target"
               className={FIELD}
             />
           </div>
