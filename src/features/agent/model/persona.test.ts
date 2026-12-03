@@ -61,7 +61,7 @@ describe("personaDoc", () => {
   it("does not name a particular exam system", () => {
     const text = personaDoc(pedagogy, "Prof. Quireth");
     expect(text).toContain("Marked answers reward points");
-    expect(text).not.toContain("professional exam");
+    expect(text).not.toContain("professional");
     expect(text).not.toContain("paper");
   });
 

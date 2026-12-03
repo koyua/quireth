@@ -12,7 +12,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Frame quireth as a general study app in the README, repository description,
   lesson prompt and rubric; the default study target is general rather than a
-  named Indian paper.
+  named exam.
 
 ## [0.1.1] - 2026-12-03
 
