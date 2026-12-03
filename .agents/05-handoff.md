@@ -1,6 +1,6 @@
 # quireth — handoff
 
-Written at `aa9c984`, 2026-12-03. Repo: `Koyua/quireth` (public), branch **`main`**.
+Written at `aa9c984`, 2026-12-03. Repo: `koyua/quireth` (public), branch **`main`**.
 
 ---
 

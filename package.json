@@ -54,10 +54,13 @@
   "author": "Koyua",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Koyua/quireth.git"
+    "url": "git+https://github.com/koyua/quireth.git"
   },
-  "homepage": "https://github.com/Koyua/quireth",
+  "homepage": "https://github.com/koyua/quireth",
   "bugs": {
-    "url": "https://github.com/Koyua/quireth/issues"
+    "url": "https://github.com/koyua/quireth/issues"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

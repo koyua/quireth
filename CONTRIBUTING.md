@@ -5,7 +5,7 @@ faster than large and ambitious. Bug reports and fixes are genuinely welcome.
 
 ## Get it running
 
-You need Node.js 20+, a current stable Rust toolchain, and the platform webview
+You need Node.js 24+, a current stable Rust toolchain, and the platform webview
 toolchain — on Debian or Ubuntu that is `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`,
 `librsvg2-dev`, `libayatana-appindicator3-dev` and `patchelf`.
 

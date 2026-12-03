@@ -1,6 +1,6 @@
 # quireth
 
-[![CI](https://github.com/Koyua/quireth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Koyua/quireth/actions/workflows/ci.yml)
+[![CI](https://github.com/koyua/quireth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/koyua/quireth/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Status: 0.1.0 preview](https://img.shields.io/badge/status-0.1.0%20preview-black.svg)](#status)
 
@@ -88,5 +88,5 @@ the stack and the rejected alternatives. `.agents/03-prune-list.md` records
 what came out of the fork and why. `.agents/04-decisions-log.md` records the
 decisions that reversed, and what each reversal cost.
 
-Source and releases: [github.com/Koyua/quireth](https://github.com/Koyua/quireth).
+Source and releases: [github.com/koyua/quireth](https://github.com/koyua/quireth).
 MIT licensed; the notices for bundled work are in [NOTICE](NOTICE).
