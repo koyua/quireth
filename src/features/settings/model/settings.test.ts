@@ -52,21 +52,21 @@ import {
 } from "./settings";
 import { IS_MAC, MOD, SHIFT } from "../../../platform/tauri/platform";
 
-const KEY = "monocode.composerRunner";
-const MODEL_CONTROLS_KEY = "monocode.modelControls";
-const LEGACY_EFFORT_VISIBLE_KEY = "monocode.composerEffortVisible";
-const NOTES_KEY = "monocode.notesEnabled";
-const KEYBINDING_OVERRIDES_KEY = "monocode.keybindingOverrides";
-const QUICK_COMPOSER_SHORTCUT_KEY = "monocode.quickComposerShortcut";
-const LIVE_AGENTS_KEY = "monocode.liveAgentsEnabled";
-const GRID_ARCADE_KEY = "monocode.gridArcadeEnabled";
-const DIFF_VIEWER_KEY = "monocode.diffViewer";
-const FORMAT_ON_SAVE_KEY = "monocode.formatOnSave";
-const AUTOSAVE_KEY = "monocode.autosave";
-const FILE_TAB_MODE_KEY = "monocode.fileTabMode";
-const FOLLOW_UP_BEHAVIOR_KEY = "monocode.followUpBehavior";
-const TAB_ANIMATIONS_KEY = "monocode.tabAnimationsEnabled";
-const COLLAPSED_PROJECT_RAIL_MODE_KEY = "monocode.collapsedProjectRailMode";
+const KEY = "quireth.composerRunner";
+const MODEL_CONTROLS_KEY = "quireth.modelControls";
+const LEGACY_EFFORT_VISIBLE_KEY = "quireth.composerEffortVisible";
+const NOTES_KEY = "quireth.notesEnabled";
+const KEYBINDING_OVERRIDES_KEY = "quireth.keybindingOverrides";
+const QUICK_COMPOSER_SHORTCUT_KEY = "quireth.quickComposerShortcut";
+const LIVE_AGENTS_KEY = "quireth.liveAgentsEnabled";
+const GRID_ARCADE_KEY = "quireth.gridArcadeEnabled";
+const DIFF_VIEWER_KEY = "quireth.diffViewer";
+const FORMAT_ON_SAVE_KEY = "quireth.formatOnSave";
+const AUTOSAVE_KEY = "quireth.autosave";
+const FILE_TAB_MODE_KEY = "quireth.fileTabMode";
+const FOLLOW_UP_BEHAVIOR_KEY = "quireth.followUpBehavior";
+const TAB_ANIMATIONS_KEY = "quireth.tabAnimationsEnabled";
+const COLLAPSED_PROJECT_RAIL_MODE_KEY = "quireth.collapsedProjectRailMode";
 
 describe("follow-up behavior setting", () => {
   beforeEach(mockLocalStorage);

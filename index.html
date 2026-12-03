@@ -8,13 +8,26 @@
     <script>
       (function () {
         try {
+          // Carry preferences stored under the previous name over once, so a
+          // rename does not reset the learner's theme.
+          var legacy = [];
+          for (var i = 0; i < localStorage.length; i += 1) {
+            var key = localStorage.key(i);
+            if (key && key.indexOf("monocode.") === 0) legacy.push(key);
+          }
+          for (var j = 0; j < legacy.length; j += 1) {
+            var next = "quireth." + legacy[j].slice(9);
+            if (localStorage.getItem(next) === null) {
+              localStorage.setItem(next, localStorage.getItem(legacy[j]));
+            }
+          }
           var root = document.documentElement;
-          var hue = localStorage.getItem("monocode.themeHue");
-          var sat = localStorage.getItem("monocode.themeSaturation");
+          var hue = localStorage.getItem("quireth.themeHue");
+          var sat = localStorage.getItem("quireth.themeSaturation");
           var darkLightness = localStorage.getItem(
-            "monocode.themeDarkLightness",
+            "quireth.themeDarkLightness",
           );
-          var opacity = localStorage.getItem("monocode.sidebarOpacity");
+          var opacity = localStorage.getItem("quireth.sidebarOpacity");
           if (hue != null) {
             var h = Math.max(0, Math.min(360, Number(hue) || 0));
             root.style.setProperty("--theme-hue", String(h));
@@ -31,7 +44,7 @@
             var o = Math.max(0.15, Math.min(1, Number(opacity) || 0.85));
             root.style.setProperty("--sidebar-opacity", String(o));
           }
-          var scheme = localStorage.getItem("monocode.colorScheme");
+          var scheme = localStorage.getItem("quireth.colorScheme");
           if (scheme === "system") {
             scheme = window.matchMedia("(prefers-color-scheme: light)").matches
               ? "light"
@@ -40,7 +53,7 @@
           if (scheme === "light") {
             root.classList.add("theme-light");
           }
-          var bodyGlass = localStorage.getItem("monocode.bodyGlass");
+          var bodyGlass = localStorage.getItem("quireth.bodyGlass");
           if (bodyGlass == null || bodyGlass === "1" || bodyGlass === "true") {
             root.classList.add("glass-body");
           }

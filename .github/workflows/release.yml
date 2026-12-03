@@ -1,7 +1,7 @@
 name: release
 
 # quireth ships one artifact: a Windows installer. mac/linux are not built yet,
-# so there is no matrix here on purpose — MonoCode's five-job pipeline (Apple
+# so there is no matrix here on purpose — the fork's five-job pipeline (Apple
 # signing, dmg, deb, appimage, the deleted host runtime) went with the features
 # that needed it. It is recoverable from history if those targets come back.
 

@@ -29,7 +29,7 @@ const NATIVE_MENU_TARGETS = [
   "textarea",
   '[contenteditable]:not([contenteditable="false"])',
   ".cm-editor",
-  ".monocode-terminal",
+  ".quireth-terminal",
   ".xterm",
   "a[href]",
   "img",

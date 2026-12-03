@@ -39,7 +39,7 @@ wrong comes back sooner.
 | | |
 |---|---|
 | Shell | Tauri 2 · Vite 7 · React 19 · TypeScript 5.8 |
-| Design | Tailwind v4 `@theme` tokens, glass and background effects inherited from MonoCode |
+| Design | Tailwind v4 `@theme` tokens, glass and background effects inherited from the shell it was forked from |
 | Model | three wire protocols — OpenAI Chat Completions, Anthropic Messages, Gemini — behind one adapter interface; keys in the OS keychain |
 | Agent | a bounded tool loop over four read-only course tools: list, search, read page, read section |
 | Parsing | `parse_pdf` (Rust, `pdf-inspector`) in the packaged app; `pdfjs-dist` for the browser dev build |
@@ -52,7 +52,7 @@ wrong comes back sooner.
 
 ```bash
 npm install
-npm run tauri:dev
+npx tauri dev
 ```
 
 Then open **Model** in the sidebar, pick a provider, paste a key, and choose a
@@ -80,6 +80,5 @@ tool, not a product launch: it ships as a binary you run, with no domain and
 no account system behind it.
 
 `docs/01-lesson-schema.md` is the document model. `docs/02-stack.md` is the
-stack and the rejected alternatives. `docs/03-prune-list.md` records what came
-out of the MonoCode fork and why. `docs/04-decisions-log.md` records the
+stack and the rejected alternatives. `docs/03-prune-list.md` records what came out of the fork and why. `docs/04-decisions-log.md` records the
 decisions that reversed, and what each reversal cost.

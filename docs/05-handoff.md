@@ -23,7 +23,7 @@ MonoCode's agent IDE is gone; its design tokens and 19 `shared/ui` primitives su
 | `npx tsc --noEmit` | **0 errors** (strict, noUnusedLocals/Parameters) |
 | `npx vitest run` | **886 passing**, 80 files; 3 live tests skipped without credentials |
 | `npx vite build` | green |
-| `cargo fmt --check` / `cargo clippy -- -D warnings` / `cargo test` | green, **520 Rust tests** |
+| `cargo fmt --check` / `cargo clippy -- -D warnings` / `cargo test` | green, **501 Rust tests** |
 | `npx tauri build --bundles deb,appimage` | green |
 | Linux artifacts | `quireth_0.1.0_amd64.deb` (16 MB), `quireth_0.1.0_amd64.AppImage` (86 MB) |
 | Live proof | OpenAI-compatible text **and a real tool round trip**, plus Anthropic Messages text + usage, against real endpoints |
@@ -35,7 +35,7 @@ workspace. `npm run set-version` half-fails on the lockfile — set all four by 
 bundle paths are `target/release/bundle/...`.
 
 Two commits did the harness replacement: `c19bae6` (the new client and wiring) and
-`5cf9830` (deleting pi and the MonoCode agent tree).
+`5cf9830` (deleting pi and the agent tree).
 
 ---
 
@@ -111,7 +111,7 @@ Fuller reasoning in `docs/04-decisions-log.md`.
    the chat screen still has no stop button and the lesson screen no retry.
 4. **Regenerate a lesson.** `library.clearLesson` exists; no screen offers it. The prompt and
    schema are stable enough to regenerate one section at a time.
-5. **Delete the remaining dead MonoCode Rust** — `azure_devops.rs`, `jira.rs`, `gitlab.rs`,
+5. **Delete the remaining dead Rust** — `azure_devops.rs`, `jira.rs`, `gitlab.rs`,
    `skills.rs`, `automations.rs`, `checkpoint.rs`, `mcp.rs`, and `control`'s unused helpers
    (currently `#[allow(dead_code)]`).
 6. **Lesson history, not just the latest.** One row per course means regenerating replaces
@@ -138,7 +138,7 @@ Fuller reasoning in `docs/04-decisions-log.md`.
   `skills.rs` (1.2k), `automations.rs` (1.3k), `checkpoint.rs` (2.2k), `mcp.rs` (1.2k).
   `process.rs` is the surviving slice of the old harness: PATH, process-tree kill, provider
   account dirs, MCP CLI. `HarnessHost` there is a marker with no children.
-- **MonoCode settings entries** (`features/settings/model/settings.ts`, `mcp.ts`) still exist
+- **The fork's settings entries** (`features/settings/model/settings.ts`, `mcp.ts`) still exist
   and are not mounted by the quireth shell. They compile; they describe screens that are gone.
 - **`docs/03-prune-list.md` is historical.** It describes the MonoCode fork, not the current
   tree. `docs/02-stack.md` has been updated for the model layer.

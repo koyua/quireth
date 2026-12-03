@@ -3,6 +3,8 @@ use tauri::Manager;
 mod artifacts;
 mod automations;
 mod background_work;
+#[cfg(target_os = "macos")]
+mod chat;
 mod chat_background;
 mod checkpoint;
 mod control;
@@ -25,8 +27,6 @@ mod mcp;
 mod menu;
 mod model_keys;
 mod mono;
-#[cfg(target_os = "macos")]
-mod chat;
 mod mono_transcript;
 mod notes;
 mod notifications;
