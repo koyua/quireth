@@ -76,27 +76,6 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
 }
 
 #[cfg(target_os = "macos")]
-#[tauri::command]
-pub fn keybindings_set_overrides(
-    app: AppHandle,
-    overrides: HashMap<String, KeybindingOverride>,
-) -> Result<(), String> {
-    let menu = build(&app, &overrides).map_err(|error| error.to_string())?;
-    // set_menu hands back the previous menu; this command only needs to know
-    // whether it succeeded.
-    app.set_menu(menu)
-        .map(|_| ())
-        .map_err(|error| error.to_string())
-}
-
-#[cfg(target_os = "macos")]
-#[tauri::command]
-pub fn autosave_set_enabled(app: AppHandle, enabled: bool) {
-    AUTOSAVE_ENABLED.store(enabled, Ordering::Relaxed);
-    set_autosave_menu_checked(&app, enabled);
-}
-
-#[cfg(target_os = "macos")]
 fn menu_item(
     app: &AppHandle,
     id: &str,

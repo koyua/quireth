@@ -55,13 +55,6 @@ That runs what CI runs: vitest, `tsc --noEmit`, `cargo fmt`, `cargo clippy`, and
 `npm run check:web` and `npm run check:rust` run the two halves separately when
 you only touched one side.
 
-For transcript layout and scrolling changes, also run the real-browser tests:
-
-```bash
-npx playwright install chromium webkit
-npm run test:browser
-```
-
 ## Pull requests
 
 Keep a PR to one thing, and say what changed and why. The [PR template](.github/pull_request_template.md)

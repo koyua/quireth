@@ -160,17 +160,6 @@ fn paint_window_badge(label: &str, count: u32) {
     }
 }
 
-pub fn set_visible(window: &WebviewWindow, visible: bool) {
-    let Some(ns_window) = ns_window(window) else {
-        return;
-    };
-    for kind in button_kinds() {
-        if let Some(button) = ns_window.standardWindowButton(kind) {
-            button.setHidden(!visible);
-        }
-    }
-}
-
 pub fn set_background_blur_radius(window: &WebviewWindow, radius: u8) {
     let radius = radius.clamp(BLUR_MIN, BLUR_MAX);
     BLUR_RADIUS.store(radius, Ordering::Relaxed);
