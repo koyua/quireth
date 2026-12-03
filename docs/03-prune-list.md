@@ -5,7 +5,7 @@ build verified between groups. No script. This file is the record of what goes,
 what stays, and why — every path here has a stated reason, so a mistake is
 visible before it is made.
 
-Recovery: the source repo at `~/dev/projects/monocode` is untouched, and each
+Recovery: the source repo is untouched, and each
 group is one commit, so `git revert` restores it.
 
 **Gate:** do not start until the new shell exists. `App.tsx` is the import hub —
@@ -26,7 +26,7 @@ file that is being deleted anyway. Lowest inbound-reference count in the tree is
 | `src/features/automations` | 4,065 | Scheduled agent runs. |
 | `src/features/mobile` | 4,051 | Mobile client glue. |
 | `src/features/agent-app` | 3,370 | Embedded agent-app host. |
-| `src/features/notes` | 2,951 | MonoCode notes. |
+| `src/features/notes` | 2,951 | The fork's notes. |
 | `src/features/artifacts` | 689 | Artifact viewer. |
 
 ## Group 2 — harness providers, keep only `pi` (43,302 lines)
@@ -52,9 +52,9 @@ whole argument for keeping one.
 
 | path | lines | why |
 |---|---|---|
-| `host` | 11,769 | MonoCode host server. |
+| `host` | 11,769 | The fork's host server. |
 | `mobile` | 39,995 | Mobile client. |
-| `tests` | 5,189 | MonoCode's own e2e suite; ours gets written fresh. |
+| `tests` | 5,189 | The fork's own e2e suite; ours gets written fresh. |
 | `src/debugMonoScroll.ts` | 45 | Dev shim, temporary by its own comment. |
 
 ## Stays, and why

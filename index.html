@@ -8,19 +8,6 @@
     <script>
       (function () {
         try {
-          // Carry preferences stored under the previous name over once, so a
-          // rename does not reset the learner's theme.
-          var legacy = [];
-          for (var i = 0; i < localStorage.length; i += 1) {
-            var key = localStorage.key(i);
-            if (key && key.indexOf("monocode.") === 0) legacy.push(key);
-          }
-          for (var j = 0; j < legacy.length; j += 1) {
-            var next = "quireth." + legacy[j].slice(9);
-            if (localStorage.getItem(next) === null) {
-              localStorage.setItem(next, localStorage.getItem(legacy[j]));
-            }
-          }
           var root = document.documentElement;
           var hue = localStorage.getItem("quireth.themeHue");
           var sat = localStorage.getItem("quireth.themeSaturation");

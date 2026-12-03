@@ -3,7 +3,7 @@
 Decisions with the rejection that justified each one. The rejections matter more
 than the picks; they stop us re-litigating in a week.
 
-## Base (inherited from MonoCode, keep)
+## Base (inherited from the fork, keep)
 
 | | |
 |---|---|

@@ -33,7 +33,7 @@ export default defineConfig(async ({ mode }) => {
     build: {
       rollupOptions: {
         // quireth has one entry. The fork booted the quick-composer panel and
-        // the mono chat from separate HTML pages, which meant every build
+        // the chat from separate HTML pages, which meant every build
         // carried the entire workspace graph; those pages are gone.
         input: {
           main: "index.html",

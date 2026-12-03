@@ -11,8 +11,8 @@ learner's own PDFs and turns them into short lessons with inline glossed terms, 
 figures, KaTeX, page citations, and graded blank-page practice. BYO content, BYO inference.
 Distributed as a tool: no domain, no brand system, desktop only.
 
-MonoCode was forked for its shell (theme engine, glass, background effects) and pruned hard.
-MonoCode's agent IDE is gone; its design tokens and 19 `shared/ui` primitives survive.
+The app was forked for its shell (theme engine, glass, background effects) and pruned hard.
+The fork's agent IDE is gone; its design tokens and 19 `shared/ui` primitives survive.
 
 ---
 
@@ -134,8 +134,8 @@ Fuller reasoning in `docs/04-decisions-log.md`.
   a ChatGPT plan is not an API key. A subscriber brings a key.
 - **The frontend tree is now the reachable one.** The only files `main.tsx` does not reach are
   test helpers and the background worker (loaded by URL). The remaining Rust modules are the
-  shell, window, menu, tray, macOS chrome, parser and keychain; the MonoCode-only set is gone.
-- **`docs/03-prune-list.md` is historical.** It describes the MonoCode fork, not the current
+  shell, window, menu, tray, macOS chrome, parser and keychain; the the fork-only set is gone.
+- **`docs/03-prune-list.md` is historical.** It describes the fork, not the current
   tree. `docs/02-stack.md` has been updated for the model layer.
 
 ---

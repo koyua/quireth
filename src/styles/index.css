@@ -458,7 +458,6 @@ html.is-mac.has-native-glass.has-native-glass-tint:not(.theme-light)
   mask-image: radial-gradient(circle at 15px 1px, transparent 5px, black 5.5px);
 }
 
-/* The same cut-out, for the Mono overview's 14px tab icons. */
 .overview-tab-icon-with-dot {
   -webkit-mask-image: radial-gradient(
     circle at 13px 1px,
@@ -904,7 +903,6 @@ html.has-chat-background.chat-background-effect-ready.chat-background-gradient-b
   background-color: color-mix(in srgb, var(--color-accent) 62%, transparent);
 }
 
-/* Match the Mono transcript's soft edge fade on overflowing tab text. */
 .tab-label[data-overflow="true"] {
   --tab-label-mask: linear-gradient(
     to right,
@@ -964,18 +962,6 @@ html.has-chat-background.chat-background-effect-ready.chat-background-gradient-b
   padding-bottom: 2.5rem;
 }
 
-.mono-transcript-fades {
-  --mono-transcript-mask: linear-gradient(
-    to bottom,
-    transparent,
-    #000 1.5rem,
-    #000 calc(100% - 2rem),
-    transparent
-  );
-  -webkit-mask-image: var(--mono-transcript-mask);
-  mask-image: var(--mono-transcript-mask);
-}
-
 .agent-transcript
   [data-transcript-search-current="true"]
   .user-message-bubble
@@ -1012,17 +998,10 @@ html.has-chat-background.chat-background-effect-ready.chat-background-gradient-b
   }
 }
 
-/* A Mono's turn keeps its actions the way a sent message does: in a fixed
+/* A chat turn keeps its actions the way a sent message does: in a fixed
  * gap under the turn, shown on hover, so revealing them shifts nothing. One
  * whose panel is open stays visible. */
 @media (hover: hover) and (pointer: fine) {
-  /* Leave breathing room above the buttons. Keep the gap while a
-   * completion report reopens the same turn and its
-   * actions are temporarily absent. Shrinking it makes the chat dip first. */
-  .transcript-turn-mono {
-    position: relative;
-    padding-bottom: 1.5rem;
-  }
 
   .turn-actions-hover {
     position: absolute;
@@ -1064,81 +1043,6 @@ html.has-user-accent .user-message-bubble {
   border-color: color-mix(in srgb, var(--user-accent-color) 30%, transparent);
 }
 
-/*
- * A freshly sent /operator turn lights up once: the bubble blooms with a warm
- * halo, a golden sheen sweeps across it, and sparkles drift up from a glow at
- * its base, twinkling as they rise and fading out past the top edge.
- */
-.quireth-sparkles {
-  --sparkle-color: #fde68a;
-  --sparkle-glow: rgb(251 191 36 / 0.9);
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-  animation: quireth-halo 2400ms 150ms ease-out both;
-}
-
-html.theme-light .quireth-sparkles {
-  --sparkle-color: #f59e0b;
-  --sparkle-glow: rgb(217 119 6 / 0.55);
-}
-
-.quireth-sparkles::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 30%,
-    rgb(254 243 199 / 0.5) 48%,
-    rgb(251 191 36 / 0.35) 52%,
-    transparent 70%
-  );
-  transform: translateX(-120%);
-  animation: quireth-sheen 1100ms 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-.quireth-sparkles::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    120% 70% at 50% 100%,
-    rgb(251 191 36 / 0.35),
-    transparent 70%
-  );
-  animation: quireth-ember-glow 2200ms 100ms ease-out both;
-}
-
-.quireth-sparkle {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--x);
-  z-index: 1;
-  width: 0;
-  animation: quireth-rise var(--duration) var(--delay)
-    cubic-bezier(0.3, 0.6, 0.4, 1) both;
-}
-
-.quireth-sparkle-glyph {
-  position: absolute;
-  bottom: calc(var(--size) * -1);
-  left: calc(var(--size) / -2);
-  width: var(--size);
-  height: var(--size);
-  color: var(--sparkle-color);
-  filter: drop-shadow(0 0 3px var(--sparkle-glow));
-  animation: quireth-twinkle var(--duration) var(--delay) ease-in-out both;
-}
-
-.quireth-sparkle-ember {
-  border-radius: 9999px;
-  background: radial-gradient(circle, #fffbeb, var(--sparkle-color) 70%);
-}
-
 @keyframes quireth-rise {
   from {
     transform: translate(0, 0);
@@ -1171,46 +1075,7 @@ html.theme-light .quireth-sparkles {
   }
 }
 
-@keyframes quireth-halo {
-  0% {
-    box-shadow:
-      0 0 0 0 rgb(245 158 11 / 0),
-      0 0 0 0 rgb(245 158 11 / 0);
-  }
-  25% {
-    box-shadow:
-      0 0 0 1px rgb(245 158 11 / 0.55),
-      0 0 24px 3px rgb(245 158 11 / 0.35);
-  }
-  100% {
-    box-shadow:
-      0 0 0 0 rgb(245 158 11 / 0),
-      0 0 0 0 rgb(245 158 11 / 0);
-  }
-}
-
-@keyframes quireth-sheen {
-  to {
-    transform: translateX(120%);
-  }
-}
-
-@keyframes quireth-ember-glow {
-  0% {
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .quireth-sparkles {
-    display: none;
-  }
 }
 
 /*
@@ -1724,20 +1589,6 @@ html.is-mac.has-native-glass.has-native-glass-tint.glass-body:not(.theme-light)
   background: color-mix(in srgb, var(--color-background-base) 0%, transparent);
 }
 
-textarea,
-input,
-.agent-transcript,
-.markdown-preview,
-.whats-new-md,
-.inbox-pr-diff,
-.unified-diff,
-.inbox-comment-md,
-.quireth-terminal,
-.quireth-terminal .xterm,
-.quireth-terminal .xterm-viewport {
-  user-select: text;
-}
-
 .markdown-view-actions {
   top: 0.5rem;
 }
@@ -1747,49 +1598,6 @@ input,
 .markdown-view-shell:has(> [data-markdown-view-active] .cm-panel.cm-find)
   > .markdown-view-actions {
   top: calc(35px + 0.5rem);
-}
-
-.inbox-comment-md.agent-markdown p:first-child,
-.inbox-comment-md.agent-markdown li:first-child,
-.inbox-comment-md.agent-markdown blockquote:first-child {
-  margin-top: 0;
-}
-
-.inbox-comment-md.agent-markdown p:last-child,
-.inbox-comment-md.agent-markdown li:last-child,
-.inbox-comment-md.agent-markdown blockquote:last-child {
-  margin-bottom: 0;
-}
-
-.agent-markdown [data-streamdown="blockquote"] {
-  padding-left: 0;
-  padding-inline-start: 1rem;
-  border-left: 0;
-  border-inline-start: 4px solid
-    color-mix(in srgb, var(--color-content) 20%, transparent);
-}
-
-.agent-markdown [data-streamdown="ordered-list"],
-.agent-markdown [data-streamdown="unordered-list"] {
-  list-style-position: outside;
-  padding-left: 0;
-  padding-inline-start: 1.5rem;
-}
-
-.agent-markdown li > [data-streamdown="ordered-list"],
-.agent-markdown li > [data-streamdown="unordered-list"] {
-  padding-left: 0;
-  padding-inline-start: 1.5rem;
-}
-
-.inbox-comment-md.agent-markdown blockquote {
-  margin: 0.4em 0;
-  padding: 0.15em 0;
-  padding-inline-start: 0.75em;
-  border: 0;
-  border-inline-start: 2px solid
-    color-mix(in srgb, var(--color-content) 16%, transparent);
-  color: color-mix(in srgb, var(--color-content) 55%, transparent);
 }
 
 .workspace-surface[aria-hidden="true"] {
@@ -2099,327 +1907,7 @@ header[data-tauri-drag-region] button {
   cursor: pointer;
 }
 
-.agent-markdown [data-streamdown="code-block"],
-.agent-markdown [data-streamdown="table-wrapper"] {
-  gap: 0;
-  padding: 0;
-  border-color: color-mix(in srgb, var(--color-content) 10%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--color-content) 6%, transparent);
-}
-
-.agent-markdown [data-streamdown="code-block"] {
-  /* Streamdown sets inline content-visibility:auto with a 200px estimate.
-     WebKit can use that estimate during a streaming commit, then shrink the
-     scroll range on the next frame. Loaded transcript turns already use real
-     heights; their code fences must do the same, including nested fences. */
-  content-visibility: visible !important;
-  contain-intrinsic-size: none !important;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-}
-
-.agent-markdown [data-streamdown="table-wrapper"] {
-  overflow: hidden;
-}
-
-.agent-markdown .markdown-code-shell {
-  position: relative;
-  margin-block: 16px;
-  min-width: 0;
-  max-width: 100%;
-  unicode-bidi: isolate;
-}
-
-.agent-markdown a[dir],
-.agent-markdown code[dir] {
-  unicode-bidi: isolate;
-}
-
-.agent-markdown .markdown-code-shell [data-streamdown="code-block"] {
-  margin-block: 0;
-}
-
-.agent-markdown .markdown-code-copy {
-  appearance: none;
-  position: absolute;
-  z-index: 2;
-  top: 6px;
-  right: 8px;
-  display: grid;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  outline: none;
-  background: transparent;
-  box-shadow: none;
-  color: color-mix(in srgb, var(--color-content) 45%, transparent);
-  transition:
-    color 160ms ease,
-    background-color 160ms ease;
-}
-
-.agent-markdown .markdown-code-copy:hover {
-  background: color-mix(in srgb, var(--color-content) 10%, transparent);
-  color: var(--color-content);
-}
-
-.agent-markdown .markdown-code-copy:focus-visible {
-  background: color-mix(in srgb, var(--color-content) 10%, transparent);
-  color: var(--color-content);
-}
-
-.agent-markdown .markdown-code-copy svg {
-  width: 15px;
-  height: 15px;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-}
-
-.agent-markdown .markdown-code-copy-pages,
-.agent-markdown .markdown-code-copy-check {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.agent-markdown .markdown-code-copy-pages {
-  transition:
-    opacity 120ms ease 100ms,
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.agent-markdown .markdown-code-copy-check {
-  opacity: 0;
-  stroke-dasharray: 16;
-  stroke-dashoffset: 16;
-  transform: scale(0.65) rotate(-12deg);
-  transition:
-    opacity 80ms ease 180ms,
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.agent-markdown .markdown-code-copy.is-copied .markdown-code-copy-pages {
-  opacity: 0;
-  transform: scale(0.55) rotate(12deg);
-  transition:
-    opacity 120ms ease,
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.agent-markdown .markdown-code-copy.is-copied .markdown-code-copy-check {
-  opacity: 1;
-  stroke-dashoffset: 0;
-  transform: scale(1) rotate(0);
-  transition:
-    opacity 80ms ease,
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.agent-markdown .markdown-code-icon {
-  position: absolute;
-  z-index: 1;
-  top: 10px;
-  left: 10px;
-  display: flex;
-  align-items: center;
-  height: 16px;
-}
-
-.agent-markdown .markdown-code-path {
-  position: absolute;
-  z-index: 1;
-  top: 10px;
-  left: 34px;
-  right: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: color-mix(in srgb, var(--color-content) 65%, transparent);
-  pointer-events: none;
-}
-
-.agent-markdown
-  .markdown-code-shell:has(.markdown-code-copy)
-  .markdown-code-path {
-  right: 42px;
-}
-
-.agent-markdown .markdown-code-path-link {
-  pointer-events: auto;
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-
-.agent-markdown .markdown-code-path-link:hover {
-  color: var(--link-color);
-  text-decoration: underline;
-}
-
-.agent-markdown
-  .markdown-code-shell:has(.markdown-code-path)
-  [data-streamdown="code-block-header"]
-  > span {
-  visibility: hidden;
-}
-
-.agent-markdown .markdown-code-fallback-label {
-  position: absolute;
-  z-index: 1;
-  top: 10px;
-  left: 34px;
-  right: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  text-transform: lowercase;
-  color: color-mix(in srgb, var(--color-content) 65%, transparent);
-  pointer-events: none;
-}
-
-/* highlightLanguageFor swaps text/plaintext/txt/untagged fences to the "js"
-   grammar so Shiki still colors them, but Streamdown's own header reuses
-   that same value as its visible label. Hide the vendor label here and show
-   the real fence language via .markdown-code-fallback-label instead. */
-.agent-markdown
-  .markdown-code-shell:has(.markdown-code-fallback-label)
-  [data-streamdown="code-block-header"]
-  > span {
-  visibility: hidden;
-}
-
-.agent-markdown
-  .markdown-code-shell:has(.markdown-code-fallback-label:empty)
-  [data-streamdown="code-block-header"] {
-  display: none;
-}
-
-.agent-markdown
-  .markdown-code-shell:has(.markdown-code-fallback-label:empty)
-  [data-streamdown="code-block-header"]
-  + [data-streamdown="code-block-body"] {
-  border-top: 0;
-}
-
-.agent-markdown [data-streamdown="heading-1"] {
-  font-size: 22px;
-}
-
-.agent-markdown [data-streamdown="heading-2"] {
-  font-size: 18px;
-}
-
-.whats-new-md.agent-markdown [data-streamdown="heading-3"] {
-  margin-top: 1.15rem;
-  margin-bottom: 0.35rem;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-content) 55%, transparent);
-}
-
-.whats-new-md.agent-markdown [data-streamdown="heading-3"]:first-child {
-  margin-top: 0;
-}
-
-.whats-new-md.agent-markdown ul {
-  margin-top: 0.15rem;
-}
-
-.agent-markdown [data-streamdown="code-block-header"] {
-  height: auto;
-  min-height: 36px;
-  padding: 8px 10px;
-  color: color-mix(in srgb, var(--color-content) 65%, transparent);
-}
-
-.agent-markdown [data-streamdown="code-block-header"] > span {
-  margin-left: 0;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.agent-markdown .markdown-code-shell [data-streamdown="code-block-header"] {
-  padding-left: 34px;
-}
-
-.agent-markdown [data-streamdown="code-block-header"]:has(span:empty) {
-  display: none;
-}
-
-.agent-markdown
-  .markdown-code-shell:has(.markdown-code-copy)
-  [data-streamdown="code-block-header"]:has(span:empty) {
-  display: flex;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .agent-markdown .markdown-code-copy-pages,
-  .agent-markdown .markdown-code-copy-check {
-    transition: none;
-  }
-}
-
-.agent-markdown [data-streamdown="code-block-body"] {
-  padding: 10px 8px 10px 0;
-  border: 0;
-  border-top: 1px solid
-    color-mix(in srgb, var(--color-content) 10%, transparent);
-  border-radius: 0;
-  background: transparent;
-  font-size: 12px;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-}
-
-.agent-markdown
-  [data-streamdown="code-block-header"]:has(span:empty)
-  + [data-streamdown="code-block-body"] {
-  border-top: 0;
-}
-
-.agent-markdown [data-streamdown="code-block-body"] pre {
-  margin: 0;
-  white-space: pre;
-  width: max-content;
-  min-width: 100%;
-}
-
-.agent-markdown [data-streamdown="code-block-body"] code > span {
-  display: block;
-  width: max-content;
-  min-width: 100%;
-  white-space: pre;
-}
-
-.agent-markdown [data-streamdown="code-block-body"] code > span::before {
-  width: 24px;
-  margin-right: 8px;
-  color: color-mix(in srgb, var(--color-content) 35%, transparent);
-  font-size: 10px;
 }
 
 .markdown-code-numbered-line::before {
@@ -2438,112 +1926,6 @@ header[data-tauri-drag-region] button {
 html:not(.theme-light) .markdown-code-token {
   color: var(--shiki-dark, var(--sdm-c, inherit));
   background-color: var(--shiki-dark-bg, var(--sdm-tbg, transparent));
-}
-
-.agent-markdown [data-streamdown="table-wrapper"] > div {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.agent-markdown [data-streamdown="table"] > :not(:last-child),
-.agent-markdown [data-streamdown="table-body"] > :not(:last-child) {
-  border-color: color-mix(in srgb, var(--color-content) 5%, transparent);
-}
-
-.agent-markdown [data-streamdown="table-header-cell"],
-.agent-markdown [data-streamdown="table-cell"] {
-  padding: 8px 10px;
-  font-size: 12px;
-  /* Keep columns readable; narrow panes use the table's existing scroller. */
-  min-width: 10rem;
-  vertical-align: top;
-}
-
-.agent-markdown [data-streamdown="horizontal-rule"] {
-  border: 0;
-  border-top: 1px solid
-    color-mix(in srgb, var(--color-content) 10%, transparent);
-}
-
-.agent-markdown p,
-.agent-markdown li {
-  color: color-mix(in srgb, var(--color-content) 78%, transparent);
-}
-
-/* AgentMarkdown passes dir="auto", so every block sits in its own
-   <div dir="..." class="agent-markdown-block"> wrapper (a real block box, not
-   Streamdown's display:contents one, so triple-click stops at the block; #496).
-   The wrapper carries no margin of its own: Streamdown's `space-y-4` on the
-   root would otherwise space every wrapper, including empty ones, and override
-   the tighter list gap below. Headings, blockquotes and rules keep their
-   spacing because their margin sits on the element itself (mt-6/mb-2, my-4,
-   my-6) and collapses through the wrapper; paragraphs and lists carry none, so
-   every "\n\n" would start a new <p> with no visible gap (#218).
-   Put the gap back on the block inside the wrapper, top side only, so a reply
-   never ends with a trailing gap. Ignore empty wrappers before the first
-   visible block, and keep lists closer to the paragraph that introduces them. */
-.agent-markdown > .agent-markdown-block {
-  margin: 0;
-}
-
-.agent-markdown > div:not(:empty) ~ div > p {
-  margin-top: 1rem;
-}
-
-/* Nested blocks do not get Streamdown's root spacing. Keep blank-line
-   paragraphs inside a quote distinct without adding space above the first. */
-.agent-markdown [data-streamdown="blockquote"] > p:not(:first-child) {
-  margin-top: 1rem;
-}
-
-.agent-markdown > div:not(:empty) ~ div > [data-streamdown="unordered-list"],
-.agent-markdown > div:not(:empty) ~ div > [data-streamdown="ordered-list"] {
-  margin-top: 0.5rem;
-}
-
-.agent-markdown p strong,
-.agent-markdown p em,
-.agent-markdown p [data-streamdown="strong"] {
-  color: var(--color-content) !important;
-  opacity: 1;
-}
-
-.agent-markdown li strong,
-.agent-markdown li em,
-.agent-markdown li [data-streamdown="strong"] {
-  color: var(--color-content) !important;
-  opacity: 1;
-}
-
-.agent-reasoning.agent-markdown p,
-.agent-reasoning.agent-markdown li {
-  color: color-mix(in srgb, var(--color-content) 48%, transparent);
-}
-
-.agent-reasoning.agent-markdown p strong,
-.agent-reasoning.agent-markdown p em,
-.agent-reasoning.agent-markdown p [data-streamdown="strong"],
-.agent-reasoning.agent-markdown li strong,
-.agent-reasoning.agent-markdown li em,
-.agent-reasoning.agent-markdown li [data-streamdown="strong"] {
-  color: color-mix(in srgb, var(--color-content) 62%, transparent) !important;
-}
-
-.agent-markdown .mermaid-block svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-inline: auto;
-}
-
-.agent-markdown .inbox-media {
-  vertical-align: middle;
-}
-
-.agent-markdown .inbox-media img,
-.agent-markdown .inbox-media video {
-  vertical-align: middle;
 }
 
 @keyframes approval-toast-in {
@@ -2747,12 +2129,6 @@ html:not(.theme-light) .markdown-code-token {
   opacity: 0;
 }
 
-/* The agent's name pill, which the mascot stands on. */
-.mono-pill {
-  border-color: color-mix(in srgb, var(--color-content) 14%, transparent);
-  background: color-mix(in srgb, var(--color-content) 6%, transparent);
-}
-
 /* New bubbles pop up from their bottom corner with a little overshoot, the
    way a sent message lifts off the composer. */
 .agent-chat-bubble-in-left,
@@ -2786,37 +2162,6 @@ html:not(.theme-light) .markdown-code-token {
   animation: agent-chat-fade-in 240ms ease-out both;
 }
 
-/* A Mono's reaction: frosted glass a shade lighter than the bubble it sits
-   on, so the corner it covers reads as one surface, not two tints. */
-.mono-reaction-badge {
-  background: color-mix(
-    in srgb,
-    var(--color-content) 17%,
-    color-mix(in srgb, var(--color-background-base) 72%, transparent)
-  );
-  -webkit-backdrop-filter: blur(14px) saturate(1.6);
-  backdrop-filter: blur(14px) saturate(1.6);
-  box-shadow:
-    inset 0 0.5px 0 color-mix(in srgb, var(--color-content) 22%, transparent),
-    0 0 0 0.5px color-mix(in srgb, var(--color-content) 10%, transparent),
-    0 2px 6px rgb(0 0 0 / 0.28);
-}
-
-/* In light mode the bubble is the darker surface, so the reaction is the
-   page's own base colour lifted off it by the shadow. */
-html.theme-light .mono-reaction-badge {
-  background: var(--color-background-base);
-  box-shadow:
-    0 0 0 1px var(--color-background-base),
-    0 1px 4px rgb(0 0 0 / 0.12);
-}
-
-/* A Mono's reaction lands on the message with a small bounce. */
-.mono-reaction-in {
-  animation: agent-chat-bubble-in 320ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
-  transform-origin: 50% 50%;
-}
-
 @keyframes agent-chat-fade-in {
   from {
     opacity: 0;
@@ -2842,12 +2187,6 @@ html.theme-light .mono-reaction-badge {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .agent-chat-bubble-in-left,
-  .agent-chat-bubble-in-right,
-  .agent-chat-fade-in,
-  .mono-reaction-in {
-    animation: none;
-  }
 
   .agent-chat-typing-dot {
     animation-name: agent-chat-typing-fade;
@@ -2877,78 +2216,6 @@ html.theme-light .agent-chat-user-bubble {
 html.theme-light.has-user-accent .agent-chat-user-bubble {
   background: color-mix(in srgb, var(--user-accent-color) 24%, transparent);
   color: var(--color-content);
-}
-
-html.theme-light .mono-pill {
-  background: #fff;
-  border-color: rgb(0 0 0 / 0.06);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.06),
-    0 4px 14px rgb(0 0 0 / 0.08);
-}
-
-/* Agent chat bubbles: trim only the outer edges so paragraphs keep their gaps.
-   Each block sits in its own direction wrapper, so :first-child on the
-   paragraph itself would match every block. */
-/* A habit run's report, read inside its row on the habit page: the row's
-   own size and rhythm, with lists hung just inside the text's left edge. */
-.mono-run-report.agent-markdown {
-  font-size: 12px;
-  line-height: 20px;
-}
-
-.mono-run-report.agent-markdown p,
-.mono-run-report.agent-markdown li {
-  margin-block: 0;
-}
-
-.mono-run-report.agent-markdown > * + * {
-  margin-top: 8px;
-}
-
-.mono-run-report.agent-markdown [data-streamdown="ordered-list"],
-.mono-run-report.agent-markdown [data-streamdown="unordered-list"] {
-  margin-block: 0;
-  padding-inline-start: 14px;
-}
-
-.mono-run-report.agent-markdown li + li {
-  margin-top: 2px;
-}
-
-/* The activity panel's steps and what was said between them read at the
-   size of the commands they run. */
-.mono-activity-steps .text-sm {
-  font-size: 13px;
-  line-height: 20px;
-}
-
-.mono-activity-prose .mono-run-report.agent-markdown {
-  font-size: 13px;
-}
-
-/* Reader frames supply their own inset, so a leading heading's mt-6 would
-   only double the top padding. */
-[data-artifact-reader] .agent-markdown > :first-child,
-[data-artifact-reader] .agent-markdown > .agent-markdown-block:first-child > * {
-  margin-top: 0;
-}
-
-.agent-chat-bubble-md.agent-markdown > :first-child,
-.agent-chat-bubble-md.agent-markdown > .agent-markdown-block:first-child > * {
-  margin-top: 0;
-}
-
-.agent-chat-bubble-md.agent-markdown > :last-child,
-.agent-chat-bubble-md.agent-markdown > .agent-markdown-block:last-child > * {
-  margin-bottom: 0;
-}
-
-/* Inline code must fit inside the dots' 24px line box. A 24px inline-flex
-   badge on the text baseline makes even a one-line reply a pixel taller. */
-.agent-chat-bubble-md.agent-markdown :not(pre) > code {
-  min-height: 0;
-  line-height: 1.4;
 }
 
 /* Shaded pixel mascots. Motion moves half a sprite cell at a time and stays
@@ -3052,62 +2319,7 @@ html.theme-light .mono-pill {
   }
 }
 
-/* Mono intro: the mascots march in and line up, then the user's mono drops
-   into the spotlight. Every step holds its end state, so reduced motion just
-   skips to the final scene. */
-.mono-intro-march {
-  animation: mono-intro-march 700ms var(--delay) cubic-bezier(0.2, 0.8, 0.3, 1)
-    both;
-}
-
-.mono-intro-march .mono-intro-hop {
-  animation: mono-intro-hop 175ms var(--delay) ease-out 4 alternate;
-}
-
-.mono-intro-drop {
-  transform-origin: bottom center;
-  animation: mono-intro-drop 650ms 1350ms ease-in both;
-}
-
-@keyframes mono-intro-march {
-  from {
-    transform: translateX(var(--from));
-  }
-}
-
-@keyframes mono-intro-hop {
-  to {
-    transform: translateY(-5px);
-  }
-}
-
-@keyframes mono-intro-drop {
-  0% {
-    transform: translateY(-240px);
-  }
-  55% {
-    transform: translateY(0);
-  }
-  68% {
-    transform: scale(1.16, 0.82);
-    animation-timing-function: ease-out;
-  }
-  84% {
-    transform: translateY(-10px) scale(0.95, 1.06);
-  }
-  100% {
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .mono-intro * {
-    animation-duration: 1ms !important;
-    animation-delay: 0s !important;
-  }
-  .mono-intro .mono-intro-hop {
-    animation: none !important;
-  }
 }
 
 @keyframes shimmer-text {
@@ -3117,46 +2329,6 @@ html.theme-light .mono-pill {
   to {
     background-position: 0% center;
   }
-}
-
-.quireth-terminal {
-  box-sizing: border-box;
-  overflow: hidden;
-  /* Shell padding; full-screen TUIs use the alt buffer and drop to 0. */
-  padding: 8px 10px;
-}
-
-.quireth-terminal--alt-screen {
-  padding: 0;
-}
-
-.quireth-terminal--alt-screen .quireth-terminal-host,
-.quireth-terminal--alt-screen .xterm,
-.quireth-terminal--alt-screen .xterm-viewport,
-.quireth-terminal--alt-screen .xterm-scrollable-element {
-  width: 100%;
-  height: 100%;
-}
-
-.quireth-terminal--alt-screen .xterm .xterm-scrollable-element > .scrollbar {
-  display: none !important;
-}
-
-.quireth-terminal .xterm {
-  padding: 0;
-}
-
-.quireth-terminal .xterm-viewport {
-  background: transparent !important;
-  overflow: hidden;
-}
-
-.quireth-terminal .xterm-scrollable-element > .shadow {
-  display: none !important;
-}
-
-.quireth-terminal .xterm-screen {
-  user-select: text;
 }
 
 /*
@@ -3205,7 +2377,7 @@ html.theme-light .mono-pill {
 }
 
 /*
- * Soft edges like the Mono transcript's, but only on a side with more to
+ * Soft edges like a transcript's, but only on a side with more to
  * scroll to: a window resting at the top has nothing above it to fade into.
  * The lengths are registered so an edge eases in and out instead of popping.
  */
@@ -3356,7 +2528,6 @@ html.theme-light .mono-pill {
   }
 }
 
-
 .zen-phase-step::after {
   top: 6px;
   width: 8px;
@@ -3422,64 +2593,6 @@ html.theme-light .mono-pill {
   border-left: 1px solid var(--zen-rail);
   border-bottom: 1px solid var(--zen-rail);
   border-bottom-left-radius: 8px;
-}
-
-/*
- * Prose the fold holds is the agent talking while it works — process, not
- * result. It stays readable at one notch quieter: muted ink, headings
- * demoted to bold lines, and tighter spacing, so a mid-run note never poses
- * as the answer it led to.
- */
-.zen-fold-prose .agent-markdown > :not(:last-child) {
-  margin-block-end: 0.5rem;
-}
-
-.zen-fold-prose .agent-markdown p,
-.zen-fold-prose .agent-markdown li {
-  color: color-mix(in srgb, var(--color-content) 65%, transparent);
-}
-
-.zen-fold-prose .agent-markdown p strong,
-.zen-fold-prose .agent-markdown p em,
-.zen-fold-prose .agent-markdown p [data-streamdown="strong"],
-.zen-fold-prose .agent-markdown li strong,
-.zen-fold-prose .agent-markdown li em,
-.zen-fold-prose .agent-markdown li [data-streamdown="strong"] {
-  color: color-mix(in srgb, var(--color-content) 80%, transparent) !important;
-}
-
-/* A heading in a work note is a bold line, not a display size. */
-.zen-fold-prose .agent-markdown [data-streamdown="heading-1"],
-.zen-fold-prose .agent-markdown [data-streamdown="heading-2"],
-.zen-fold-prose .agent-markdown [data-streamdown="heading-3"],
-.zen-fold-prose .agent-markdown [data-streamdown="heading-4"],
-.zen-fold-prose .agent-markdown [data-streamdown="heading-5"],
-.zen-fold-prose .agent-markdown [data-streamdown="heading-6"] {
-  margin-top: 0.75rem;
-  margin-bottom: 0.25rem;
-  font-size: 14px;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--color-content) 80%, transparent);
-}
-
-.zen-fold-prose .agent-markdown [data-streamdown="blockquote"],
-.zen-fold-prose .agent-markdown .markdown-code-shell {
-  margin-block: 0.5rem;
-}
-
-.zen-fold-prose .agent-markdown [data-streamdown="code-block"],
-.zen-fold-prose .agent-markdown [data-streamdown="table-wrapper"] {
-  border-color: color-mix(in srgb, var(--color-content) 8%, transparent);
-  background: color-mix(in srgb, var(--color-content) 4%, transparent);
-}
-
-.zen-fold-prose .agent-markdown [data-streamdown="table-header-cell"],
-.zen-fold-prose .agent-markdown [data-streamdown="table-cell"] {
-  color: color-mix(in srgb, var(--color-content) 65%, transparent);
-}
-
-.zen-fold-prose .agent-markdown [data-streamdown="horizontal-rule"] {
-  margin-block: 0.75rem;
 }
 
 .zen-fold-item[data-fold-state="closed"] {
@@ -3666,12 +2779,6 @@ html.theme-light .mono-pill {
   }
 }
 
-/* Unpaced replies set the timing from the stream's cadence (AgentMarkdown). */
-.agent-markdown.word-fading [data-word-fade]:not([data-word-settled]) {
-  animation: word-fade-in var(--word-fade-ms, 320ms)
-    var(--word-fade-ease, ease-out) both;
-}
-
 @keyframes zen-thinking-pulse {
   0%,
   100% {
@@ -3682,44 +2789,7 @@ html.theme-light .mono-pill {
   }
 }
 
-.mono-details-panel[data-open="false"] {
-  display: none;
-}
-
-/* A Mono's activity rolls through one clipped line without moving the chat. */
-.mono-work-ticker {
-  height: 24px;
-  overflow: hidden;
-}
-
-.mono-work-ticker-track {
-  display: flex;
-  flex-direction: column;
-}
-
-.mono-work-ticker-row {
-  height: 24px;
-  flex-shrink: 0;
-}
-
-.mono-work-ticker-track[data-moving="true"] {
-  animation: mono-work-tick 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes mono-work-tick {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-24px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .mono-work-ticker-track[data-moving="true"] {
-    animation: none;
-    transform: translateY(-24px);
-  }
 }
 
 /* The thinking line breathes while reasoning streams in. */
@@ -3739,14 +2809,6 @@ html.theme-light .mono-pill {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .agent-markdown.word-fading [data-word-fade],
-  .zen-phase-step[data-entering],
-  .zen-phase-step[data-entering]::before,
-  .zen-phase-step[data-entering]::after,
-  .zen-tool-spin,
-  .zen-thinking-pulse {
-    animation: none;
-  }
 
   .zen-phase-step[data-live]::before,
   .zen-phase-body {
