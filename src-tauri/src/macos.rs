@@ -16,7 +16,7 @@
 //! The legacy WindowServer blur is only a fallback without a native backing.
 //!
 //! Decorated workspace windows keep tiny alpha (0.01) to avoid a chamfered
-//! shadow gap. Borderless chats use a masked NSVisualEffectView below Wry's
+//! shadow gap. The window uses an NSVisualEffectView below Wry's
 //! unchanged content host, with a rounded tint view above the material.
 //! Rounded layers clip WebKit and paint the tint during live resize. They
 //! must not use the rectangular WindowServer background-blur surface.
@@ -34,14 +34,12 @@ use objc2::{
     define_class, msg_send, sel, AnyThread, DefinedClass, MainThreadMarker, MainThreadOnly,
 };
 use objc2_app_kit::{
-    NSApplication, NSAutoresizingMaskOptions, NSBezierPath, NSColor, NSImage, NSImageResizingMode,
-    NSMenu, NSMenuItem, NSRequestUserAttentionType, NSTitlebarSeparatorStyle,
-    NSUserInterfaceItemIdentification, NSView, NSVisualEffectBlendingMode, NSVisualEffectMaterial,
-    NSVisualEffectState, NSVisualEffectView, NSWindow, NSWindowOrderingMode,
+    NSApplication, NSAutoresizingMaskOptions, NSColor, NSMenu, NSMenuItem,
+    NSRequestUserAttentionType, NSTitlebarSeparatorStyle, NSUserInterfaceItemIdentification,
+    NSView, NSVisualEffectBlendingMode, NSVisualEffectMaterial, NSVisualEffectState,
+    NSVisualEffectView, NSWindow, NSWindowOrderingMode,
 };
-use objc2_foundation::{
-    NSArray, NSDictionary, NSEdgeInsets, NSNumber, NSRect, NSSize, NSString, NSUserDefaults,
-};
+use objc2_foundation::{NSArray, NSDictionary, NSNumber, NSRect, NSString, NSUserDefaults};
 use objc2_quartz_core::CALayer;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use tauri::{AppHandle, Manager, WebviewWindow, WindowEvent};
