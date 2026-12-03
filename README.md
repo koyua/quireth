@@ -1,5 +1,9 @@
 # quireth
 
+[![CI](https://github.com/Koyua/quireth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Koyua/quireth/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Status: 0.1.0 preview](https://img.shields.io/badge/status-0.1.0%20preview-black.svg)](#status)
+
 A desktop study tool for Indian professional exams — CA, CS, CMA, CFA.
 
 You bring the material and your own model access. quireth turns a chapter of
