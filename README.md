@@ -79,6 +79,7 @@ endpoints; the Gemini adapter is proved against its wire fixtures. This is a
 tool, not a product launch: it ships as a binary you run, with no domain and
 no account system behind it.
 
-`docs/01-lesson-schema.md` is the document model. `docs/02-stack.md` is the
-stack and the rejected alternatives. `docs/03-prune-list.md` records what came out of the fork and why. `docs/04-decisions-log.md` records the
+`.agents/01-lesson-schema.md` is the document model. `.agents/02-stack.md` is
+the stack and the rejected alternatives. `.agents/03-prune-list.md` records
+what came out of the fork and why. `.agents/04-decisions-log.md` records the
 decisions that reversed, and what each reversal cost.

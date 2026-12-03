@@ -4,7 +4,7 @@
  * learner loses can be pointed at a specific line they did not write.
  */
 
-/** Where a question was generated from (docs/01-lesson-schema.md). */
+/** Where a question was generated from (.agents/01-lesson-schema.md). */
 export type SourceRef = {
   /** Stable within a course. */
   id: string;

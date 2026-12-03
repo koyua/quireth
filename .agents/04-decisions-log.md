@@ -1,6 +1,6 @@
 # Decision log
 
-Decisions that reversed an earlier one, and why. `docs/02-stack.md` states the
+Decisions that reversed an earlier one, and why. `.agents/02-stack.md` states the
 current position; this file records what moved and what it cost.
 
 ## PDF extraction: pdf-inspector → pdfjs-dist

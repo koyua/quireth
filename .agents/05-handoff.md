@@ -78,7 +78,7 @@ lesson blocks → IndexedDB → `questionsFromLesson` → practice.
 
 ## Decisions that were made and why
 
-Fuller reasoning in `docs/04-decisions-log.md`.
+Fuller reasoning in `.agents/04-decisions-log.md`.
 
 - **Three wire protocols beat one harness.** OpenAI-compatible, Anthropic Messages and
   Gemini are each a few hundred lines; pi was 20k lines, a Node runtime and an install step.
@@ -135,8 +135,8 @@ Fuller reasoning in `docs/04-decisions-log.md`.
 - **The frontend tree is now the reachable one.** The only files `main.tsx` does not reach are
   test helpers and the background worker (loaded by URL). The remaining Rust modules are the
   shell, window, menu, tray, macOS chrome, parser and keychain; the the fork-only set is gone.
-- **`docs/03-prune-list.md` is historical.** It describes the fork, not the current
-  tree. `docs/02-stack.md` has been updated for the model layer.
+- **`.agents/03-prune-list.md` is historical.** It describes the fork, not the current
+  tree. `.agents/02-stack.md` has been updated for the model layer.
 
 ---
 
