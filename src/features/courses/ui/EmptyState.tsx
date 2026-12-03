@@ -1,0 +1,92 @@
+import { Check, FilePlus, Minus } from "../../../shared/ui/icons";
+import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
+
+const DOES = [
+  "Reads PDFs already on this machine",
+  "Builds lessons with cited pages",
+  "Grades practice against the source",
+];
+
+const DOES_NOT = [
+  "No cloud, no upload",
+  "No account or sign-in",
+  "No sync between devices",
+];
+
+/**
+ * The first screen after install. It says what the product is, what it is not,
+ * and offers exactly one way forward: choose the first PDF. No sample course,
+ * no demo content — the first thing in the library is the learner's own.
+ */
+export function EmptyState({
+  onAddFirstPdf,
+  busy = false,
+  actionLabel = "Add your first PDF",
+  firstRun = true,
+}: {
+  onAddFirstPdf: () => void;
+  busy?: boolean;
+  actionLabel?: string;
+  firstRun?: boolean;
+}) {
+  return (
+    <div className="mx-auto w-full max-w-[520px]">
+      <p className="text-[10.5px] font-medium tracking-[0.12em] text-content/35 uppercase">
+        {firstRun ? "First run" : "Empty course"}
+      </p>
+      <h1 className="mt-3 text-[24px] leading-[1.2] font-medium tracking-[-0.02em]">
+        Start with a chapter.
+      </h1>
+      <p className="mt-3 max-w-[48ch] text-[13.5px] leading-[1.7] text-content/45">
+        quireth turns a chapter, a syllabus or a reading pack into short lessons
+        with figures and graded practice, and puts a page number behind every
+        claim.
+      </p>
+
+      <div className="mt-8 grid grid-cols-2 gap-x-8 border-t border-stroke/60 pt-5">
+        <section>
+          <h2 className="text-[10.5px] font-medium tracking-[0.1em] text-content/35 uppercase">
+            What it does
+          </h2>
+          <ul className="mt-2.5 space-y-2">
+            {DOES.map((line) => (
+              <li
+                key={line}
+                className="flex gap-2 text-[12px] leading-[1.5] text-content/60"
+              >
+                <Check className="mt-[3px] size-3 shrink-0 text-content/35" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2 className="text-[10.5px] font-medium tracking-[0.1em] text-content/35 uppercase">
+            What it does not
+          </h2>
+          <ul className="mt-2.5 space-y-2">
+            {DOES_NOT.map((line) => (
+              <li
+                key={line}
+                className="flex gap-2 text-[12px] leading-[1.5] text-content/45"
+              >
+                <Minus className="mt-[3px] size-3 shrink-0 text-content/25" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <div className="mt-8">
+        <SecondaryButton onClick={onAddFirstPdf} disabled={busy}>
+          <FilePlus className="size-3.5" />
+          {busy ? "Reading…" : actionLabel}
+        </SecondaryButton>
+      </div>
+      <p className="mt-3 text-[10.5px] text-content/30">
+        PDFs stay where they are. quireth only reads them.
+      </p>
+    </div>
+  );
+}

@@ -1,0 +1,29 @@
+quireth is not affiliated with, endorsed by, or sponsored by the makers of the
+model providers it can call.
+
+Provider marks that appear in the UI (including OpenAI, Anthropic, Google,
+xAI, DeepSeek, Z.AI, Moonshot, Qwen, Mistral, OpenRouter, Groq, Cerebras and
+B.AI) are trademarks of their respective owners and are used only to identify
+those products.
+
+Third-party work
+----------------
+
+Hugeicons Stroke Rounded, via @hugeicons/core-free-icons 4.3.0 and
+@hugeicons/react. Copyright Hugeicons, MIT.
+Source: https://github.com/hugeicons/hugeicons
+
+KaTeX, MiniSearch, zod, ts-fsrs, React and Tailwind CSS are MIT licensed.
+
+idb is ISC licensed. Copyright Jake Archibald.
+
+pdfjs-dist is Apache-2.0 licensed. Copyright Mozilla and the PDF.js
+contributors.
+
+pdf-inspector is MIT licensed. Copyright Firecrawl.
+
+Tauri and its plugins are MIT or Apache-2.0 licensed. Copyright the Tauri
+contributors.
+
+Rust dependencies not named here are used under the licenses declared in their
+own crates.
