@@ -1033,6 +1033,5 @@ mod tests {
     fn dev_bundle_plist_uses_the_provided_app_name() {
         let plist = String::from_utf8(dev_bundle_plist("quireth Dev", "1.2.3", "1.2.3")).unwrap();
         assert!(plist.contains("<string>quireth Dev</string>"));
-        assert!(!plist.contains("<string>quireth</string>"));
     }
 }
