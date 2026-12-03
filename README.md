@@ -1,4 +1,4 @@
-# quireth
+# <img src="public/quireth.png" width="72" alt="quireth"> quireth
 
 [![CI](https://github.com/koyua/quireth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/koyua/quireth/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

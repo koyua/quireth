@@ -1,9 +1,8 @@
 name: release
 
-# quireth ships one artifact: a Windows installer. mac/linux are not built yet,
-# so there is no matrix here on purpose — the fork's five-job pipeline (Apple
-# signing, dmg, deb, appimage, the deleted host runtime) went with the features
-# that needed it. It is recoverable from history if those targets come back.
+# quireth ships Linux and Windows builds. macOS builds from source until a
+# notarized bundle exists. The publish job owns the release, so a tag either
+# attaches every platform or fails before publishing a partial release.
 
 on:
   push:
@@ -66,21 +65,78 @@ jobs:
           path: target/release/bundle/nsis/*.exe
           if-no-files-found: error
 
-      # The installer embeds whatever tauri.conf declares, so a tag that
-      # disagrees would publish a file whose version is not its name. Refuse
-      # instead of shipping the mismatch.
+  linux:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux system dependencies
+        run: bash scripts/install-linux-deps-debian.sh
+
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run
+
+      - name: Build Linux packages
+        run: npm run build:linux
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: quireth-linux
+          path: |
+            target/release/bundle/deb/*.deb
+            target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+
+  publish:
+    needs: [windows, linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v5
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Check the tag matches the app
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          declared="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          if [ "$tag" != "$declared" ]; then
+            echo "tag $tag does not match tauri.conf version $declared" >&2
+            exit 1
+          fi
+
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = "${{ github.ref_name }}".TrimStart("v")
-          $declared = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
-          if ($tag -ne $declared) {
-            throw "tag $tag does not match tauri.conf version $declared"
-          }
-          gh release create "${{ github.ref_name }}" `
-            (Get-ChildItem target/release/bundle/nsis/*.exe).FullName `
-            --title "quireth $declared" `
-            --notes "Windows installer. Unsigned, so SmartScreen will warn on first run."
+          set -euo pipefail
+          files=()
+          while IFS= read -r -d '' file; do files+=("$file"); done < <(find artifacts -type f -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "no artifacts to publish" >&2
+            exit 1
+          fi
+          gh release create "${GITHUB_REF_NAME}" "${files[@]}" \
+            --title "quireth ${GITHUB_REF_NAME#v}" \
+            --notes "quireth ${GITHUB_REF_NAME#v}.
+
+          Windows: NSIS installer, unsigned, so SmartScreen will warn on first run.
+          Linux: Debian package and AppImage for x86_64.
+          macOS: build from source; no notarized bundle yet."
