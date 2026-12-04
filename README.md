@@ -97,7 +97,7 @@ quireth remembers for itself. There is no account and no quireth server.
 
 ```bash
 npx tsc --noEmit     # types
-npx vitest run       # 431 tests
+npx vitest run       # 433 tests
 npx vite build       # frontend bundle
 ```
 
@@ -110,7 +110,7 @@ npx vite build       # frontend bundle
 
 <h3 align="center">Status</h3>
 
-0.1.2, public preview. The pipeline is built and tested: ingest, chunking, retrieval, the
+0.1.3, public preview. The pipeline is built and tested: ingest, chunking, retrieval, the
 lesson model and renderer, fourteen figures, the three provider adapters, examiner marking,
 FSRS scheduling and persistence. Known limits: one lesson per course (regenerating replaces
 it), no stop button on a streaming answer, and the Gemini adapter is proved by fixtures

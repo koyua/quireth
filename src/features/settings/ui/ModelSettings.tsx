@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Modal } from "../../../shared/ui/Modal";
 import { SecondaryButton } from "../../../shared/ui/SecondaryButton";
 import {
   PROVIDER_GROUPS,
@@ -28,18 +27,11 @@ async function openKeyPage(url: string) {
  * the learner pastes is sent to the provider once to check it, and kept only in
  * the OS keychain.
  */
-export function ModelSetup({ onClose }: { onClose: () => void }) {
+export function ModelSettings() {
   const connection = useModelConnection();
 
   return (
-    <Modal
-      onClose={onClose}
-      title="Model connection"
-      description="Choose the provider quireth asks, and bring your own key."
-      size="md"
-      fitViewport
-    >
-      <div className="px-4 pt-3 pb-4">
+    <div className="space-y-2">
         <ConnectionStatus
           connected={connection.configured}
           keyState={connection.keyState}
@@ -83,8 +75,7 @@ export function ModelSetup({ onClose }: { onClose: () => void }) {
           asking, so a model that has just disappeared is a request the
           provider will reject in its own words.
         </p>
-      </div>
-    </Modal>
+    </div>
   );
 }
 

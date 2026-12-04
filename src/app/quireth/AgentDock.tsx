@@ -6,11 +6,11 @@ import { SlidersHorizontal } from "../../shared/ui/icons";
  * no agent switcher, by design.
  */
 export function AgentDock({
-  onOpenAppearance,
+  onOpenSettings,
   onOpenModel,
   connected,
 }: {
-  onOpenAppearance: () => void;
+  onOpenSettings: () => void;
   onOpenModel: () => void;
   connected: boolean;
 }) {
@@ -35,8 +35,8 @@ export function AgentDock({
         </button>
         <button
           type="button"
-          aria-label="Appearance"
-          onClick={onOpenAppearance}
+          aria-label="Settings"
+          onClick={onOpenSettings}
           className="grid size-6 place-items-center rounded-md text-content/40 transition-colors hover:bg-content/8 hover:text-content/90"
         >
           <SlidersHorizontal className="size-3.5" />
