@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-03
+
+### Added
+
+- A settings page with General, Appearance, Tutor, Model and About sections,
+  reached from the agent dock; the model and appearance modals are now pages.
+- The Windows installer sidebar is a quireth banner rather than the inherited
+  one.
+
 ## [0.1.2] - 2026-12-03
 
 ### Changed

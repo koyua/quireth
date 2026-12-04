@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CourseWorkspace } from "../../features/courses/ui/CourseWorkspace";
 import { PracticeWorkspace } from "../../features/practice/ui/PracticeWorkspace";
-import { ModelSetup } from "../../features/settings/ui/ModelSetup";
+import { SettingsNav } from "../../features/settings/ui/SettingsNav";
+import { SettingsView } from "../../features/settings/ui/SettingsView";
+import type { SettingsSectionId } from "../../features/settings/ui/sections";
 import { restoreModelConnection } from "../../features/settings/ui/useModelConnection";
 import { questionsFromLesson } from "../../features/practice/model/fromLesson";
 import {
@@ -19,7 +21,6 @@ import {
   subscribeModel,
 } from "./wiring";
 import { AgentDock } from "./AgentDock";
-import { AppearancePeek } from "./AppearancePeek";
 import { CourseRail } from "./CourseRail";
 
 type Mode = "study" | "practice";
@@ -37,8 +38,7 @@ type Mode = "study" | "practice";
  * a tab switch should not throw that away.
  */
 export function Shell() {
-  const [peek, setPeek] = useState(false);
-  const [modelSetup, setModelSetup] = useState(false);
+  const [settings, setSettings] = useState<SettingsSectionId | null>(null);
   const [mode, setMode] = useState<Mode>("study");
   const connected = useSyncExternalStore(subscribeModel, modelConfigured);
 
@@ -61,12 +61,22 @@ export function Shell() {
       <aside className="flex w-[232px] shrink-0 flex-col border-r border-stroke/60">
         {/* Drag handle: the window uses an overlay title bar. */}
         <div data-tauri-drag-region="deep" className="h-11 shrink-0" />
-        <CourseRail />
-        <AgentDock
-          onOpenAppearance={() => setPeek(true)}
-          onOpenModel={() => setModelSetup(true)}
-          connected={connected}
-        />
+        {settings ? (
+          <SettingsNav
+            section={settings}
+            onSelect={setSettings}
+            onClose={() => setSettings(null)}
+          />
+        ) : (
+          <>
+            <CourseRail />
+            <AgentDock
+              onOpenSettings={() => setSettings("general")}
+              onOpenModel={() => setSettings("model")}
+              connected={connected}
+            />
+          </>
+        )}
       </aside>
 
       <main className="relative isolate flex min-w-0 flex-1 flex-col">
@@ -81,7 +91,10 @@ export function Shell() {
                 type="button"
                 role="tab"
                 aria-selected={mode === value}
-                onClick={() => setMode(value)}
+                onClick={() => {
+                  setMode(value);
+                  setSettings(null);
+                }}
                 className={`rounded-md px-2.5 py-1 text-[11.5px] capitalize transition-colors ${
                   mode === value
                     ? "text-content/90"
@@ -93,7 +106,7 @@ export function Shell() {
             ))}
           </div>
           <span className="text-[12px] tracking-[0.02em] text-content/30">
-            quireth
+            {settings ? "Settings" : "quireth"}
           </span>
         </header>
 
@@ -102,7 +115,11 @@ export function Shell() {
         <section className="chat-pane-background relative flex flex-1 flex-col overflow-hidden">
           <div
             className={
-              mode === "study" ? "flex min-h-0 flex-1 flex-col" : "hidden"
+              settings
+                ? "hidden"
+                : mode === "study"
+                  ? "flex min-h-0 flex-1 flex-col"
+                  : "hidden"
             }
           >
             <CourseWorkspace
@@ -114,7 +131,11 @@ export function Shell() {
 
           <div
             className={
-              mode === "practice" ? "flex min-h-0 flex-1 flex-col" : "hidden"
+              settings
+                ? "hidden"
+                : mode === "practice"
+                  ? "flex min-h-0 flex-1 flex-col"
+                  : "hidden"
             }
           >
             {courseId ? (
@@ -130,11 +151,10 @@ export function Shell() {
               </p>
             )}
           </div>
+
+          {settings ? <SettingsView section={settings} /> : null}
         </section>
       </main>
-
-      {peek ? <AppearancePeek onClose={() => setPeek(false)} /> : null}
-      {modelSetup ? <ModelSetup onClose={() => setModelSetup(false)} /> : null}
     </div>
   );
 }
