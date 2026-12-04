@@ -14,6 +14,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   reached from the agent dock; the model and appearance modals are now pages.
 - The Windows installer sidebar is a quireth banner rather than the inherited
   one.
+- Settings sections have a render test; the tutor's target defaults to general
+  study.
 
 ## [0.1.2] - 2026-12-03
 
