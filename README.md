@@ -97,7 +97,7 @@ quireth remembers for itself. There is no account and no quireth server.
 
 ```bash
 npx tsc --noEmit     # types
-npx vitest run       # 433 tests
+npx vitest run       # 439 tests
 npx vite build       # frontend bundle
 ```
 
